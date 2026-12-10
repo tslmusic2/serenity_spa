@@ -4,35 +4,114 @@
 
 :root {
     --main-text-black: #000;
-    --main-text-white: #FFFFFF;
+    --main-text-white: #f1efed;
     --accent-purple-light: #cc02d0;
     --accent-purple-dark: #760478b5;
-    --background-gray: #D9D9D9;
+    --background-gray: rgb(217 217 217 / 30%); /*#D9D9D9*/
+    --font1: "Playfair Display", serif;
+    --font2: "Montserrat", sans-serif;
 }
 
 body {
     margin: 0;
-    padding: 8em 0 0 0;
+    padding: 10em 0 0 0;
+    font-family: var(--font2)
 }
 
+img {
+    max-width: 100%;
+    Display: block;
+    object-fit: cover;
+}
+
+
+/*======Typography=========*/
+
+.nav-logo {
+    font-size: 2.5rem;
+    font-family: var(--font1);
+}
+
+.footer-h3 {
+    color: var(--main-text-white);
+    text-decoration: underline;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin: .5em
+}
+
+
+/*---Links----*/
+
+.link {
+    text-decoration: none;
+    color: var(--main-text-white);
+}
+
+.link:hover,
+.link:focus {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.link:active {
+    color: var(--accent-purple-light);
+}
+
+.nav-link {
+    color: var(--main-text-white);
+    font-family: var(--font1);
+    font-size: 1.25rem;
+}
+
+
+/*----Nav Bar----*/
 .nav-container {
-     position: fixed;
-     top: 0;
-     left: 0;
-     width: 100%;
-     z-index: 1000;
-     height: 8em; /* choose the height your nav needs */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 10em; /* choose the height your nav needs */
+    background-image: url("../images/nav-background-topleft-flower.webp");
+    background-position: center;
+    background-size: cover;
+    text-shadow: 0 5px 5px rgb(0 0 0 / 90%);
 }
 
+.nav-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: 2em;
+    height: 100%;
+}
+
+.nav-list-links-container {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 1em;
+}
+
+.nav-list {
+    list-style: none;
+}
+
+
+
+
+/*---- Contact Form ----*/
 .contact-container {
     background-image: url("../images/contact-form-image.webp");
     background-position: center;
     background-size: cover;
     margin: 3em;
     padding: 3em;
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
 }
 
-/*---- Contact Form ----*/
 
 .contact-header {
     text-align: center;
@@ -55,27 +134,160 @@ button {
 }
 
 label {
-     cursor: default;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgb(255 255 255 / 70%);
+    border-color: #000;
 }
 
 .contact-form-label {
     margin-left: .5em;
 }
 
-.contact-form-input {
+.contact-form-input,
+.contact-form-button {
     border-radius: 20px;
     padding: .25em;
     border: none;
     background-color: var(--background-gray);
-    opacity: .5;
 }
 
-textarea {
+.contact-form-input:focus,
+.contact-form-message:focus {
+    border: 1px solid var(--main-text-black);
+    outline: none;
+}
+
+.contact-form-button {
+    color: var(--main-text-black);
+    font-weight: 500;
+    margin: 1em 0;
+    padding: .5em;
+    cursor: pointer;
+}
+
+.contact-form-button:hover, 
+.contact-form-button:focus {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.contact-form-button:active {
+    color: var(--accent-purple-dark);
+}
+
+
+.contact-form-select option {
+    background-color: var(--background-gray);
+}
+
+.contact-form-message {
     resize: none;
     overflow: auto;
     outline: none;
-    outline-offset: 2px;
-    border-radius: 20px;
+    border-radius: 15px;
     background-color: var(--background-gray);
-    opacity: .5;
+    border: none;
+}
+
+
+
+/*-----Footer-----*/
+
+.footer-container {
+    background-image: url("../images/footer-background.webp");
+    background-position: center;
+    background-size: cover;
+    color: var(--main-text-white);
+    gap: 1em;
+}
+
+
+
+.footer-container,
+.footer-spa-location,
+.footer-spa-hours,
+.footer-spa-links {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    text-shadow: 0 5px 5px rgb(0 0 0 / 90%);
+}
+
+.footer-address,
+.opening-hours {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+}
+
+.hours-div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.footer-socials-div {
+    display:flex;
+    gap: 1.5em;
+    margin-top: 1.5em;
+}
+
+.footer-contact-link {
+    font-size: 1.5rem;
+    text-decoration: underline;
+    font-weight: 400;
+}
+.footer-social-link {
+    color: var(--main-text-white);
+    font-size: 1.5rem;
+    margin-bottom: 1em;
+}
+
+
+
+
+
+/*====== @ Media Querys =======*/
+@media(min-width: 30em) {
+
+    .nav-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-right: 2em;
+        height: 100%;
+    }
+}
+
+
+
+@media(min-width: 35em) {
+
+   .logo {
+        font-size: 3rem;
+    }
+}
+
+
+@media(min-width: 55em) {
+
+   .nav-container {
+        height: 12em;
+   }
+   body {
+    padding-top: 12em;
+   }
+}
+
+
+
+
+
+@media(min-width: 80em) {
+
+   html {
+        font-size: 1.5rem;
+    }
 }

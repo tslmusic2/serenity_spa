@@ -8,18 +8,23 @@
         <link href="../css/styles.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..900;1,400..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
 
-        <title>Serenity Spa</title>
+
+        <title>Contact Us</title>
     </head>
 
     <body>
 
         <header class="nav-container">
+
             <nav class="nav-bar">
                 <div class="logo-container">
                     <ul class="nav-list">
                         <li class="nav-list-item">
-                            <a class="link nav-link logo" src="./index.html">
+                            <a class="link nav-logo" href="./index.html">
                                 Serenity Spa
                             </a>
                         </li>
@@ -30,7 +35,7 @@
                 
                     <ul class="nav-list">
                         <li class="nav-list-item">
-                            <a class="link nav-link logo" src="./philosophy.html">
+                            <a class="link nav-link" href="./philosophy.html">
                                 Philosophy
                             </a>
                         </li>
@@ -38,7 +43,7 @@
 
                     <ul class="nav-list">
                         <li class="nav-list-item">
-                            <a class="link nav-link logo" src="./packages.html">
+                            <a class="link nav-link" href="./packages.html">
                                 Packages
                             </a>
                         </li>
@@ -46,7 +51,7 @@
 
                     <ul class="nav-list">
                         <li class="nav-list-item">
-                            <a class="link nav-link logo" src="./contact.html">
+                            <a class="link nav-link" href="./contact.html">
                                 Contact
                             </a>
                         </li>
@@ -73,11 +78,11 @@
                     <input class="contact-form-input" type="email" name="email" id="email" autocomplete="email"  required>
 
                     <label class="contact-form-label" for="phone">Phone:</label>
-                    <input class="contact-form-input" type="number" name="phone" id="phone" autocomplete="number" required>
+                    <input class="contact-form-input" type="tel" name="phone" id="phone" autocomplete="number" required>
 
-                    <label class="contact-form-label" for="phone">Topic:</label>
-                    <select class="contact-form-input" id="interest" name="interest" required>
-                        <option value="" disabled selected>Select</option>
+                    <label class="contact-form-label contact-form-select" for="topic">Topic:</label>
+                    <select class="contact-form-input" id="topic" name="topic" required>
+                        <option class="option" value="" disabled selected>Select</option>
                         <option value="general-question">General Question</option>
                         <option value="treatments-services">Treatments &amp; Services</option>
                         <option value="massages">Massages</option>
@@ -99,54 +104,64 @@
         </main>
 
 
-        <footer>
+        <footer class="footer-container">
 
-            <div class="footer-spa-hours" aria-labelledby="location-heading">
-                <h3 id="location-heading">Location</h3>
+            <div class="footer-spa-location" aria-labelledby="location-heading">
+                <h3 class="footer-h3">Location</h3>
 
-                <address>
+                <address class="footer-address">
                     370 Serenity Lane,<br>
                     Serenity Island, Costa Rica
                 </address>
             </div>
 
             <div class="footer-spa-hours" aria-labelledby="hours-heading">
-                <h3 id="hours-heading">Hours</h3>
+                <h3 class="footer-h3">Hours</h3>
 
                 <dl class="opening-hours">
-                    <dt>Mon–Fri:</dt>
-                    <dd>9am – 5pm</dd>
+                    <div class="hours-div">
+                        <dt>Mon–Fri:</dt>
+                        <dd>9am – 5pm</dd>
+                    </div>
+                    <div class="hours-div">
+                        <dt>Sat:</dt>
+                        <dd>8am – 6pm</dd>
+                    </div>
 
-                    <dt>Sat:</dt>
-                    <dd>8am – 6pm</dd>
-
-                    <dt>Sun:</dt>
-                    <dd>Closed</dd>
+                    <div class="hours-div">
+                        <dt>Sun:</dt>
+                        <dd>Closed</dd>
+                    </div>
                 </dl>
             </div>
 
-            <div class="footer-spa-hours" aria-labelledby="Social accounts">
-                <a class="link footer-contact-link">Contact Us</a>
+            <div class="footer-spa-links" aria-labelledby="Social accounts">
 
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Visit our official Facebook page">
-                    <i class="fa-brands fa-square-facebook"></i>
-                </a>
+                <div class="footer-contact-us-div">
+                    <a class="link footer-contact-link">Contact Us</a>
+                </div>
 
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                    <i class="fa-brands fa-square-instagram"></i>
-                </a>
+                <div class="footer-socials-div">
+                    <a class="link footer-social-link" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Visit our official Facebook page">
+                        <i class="fa-brands fa-square-facebook"></i>
+                    </a>
 
-                <a href="https://wa.me" target="_blank" rel="noopener noreferrer"> 
-                    <i class="fab fa-whatsapp"></i>
-                </a>
+                    <a class="link footer-social-link" href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-brands fa-square-instagram"></i>
+                    </a>
 
-                <a href="tel:+11234567890">
-                    <i class="fas fa-phone"></i>
-                </a>
+                    <a class="link footer-social-link" href="https://wa.me" target="_blank" rel="noopener noreferrer"> 
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
 
-                <a href="mailto:your-email@example.com"> 
-                    <i class="fas fa-envelope"></i>
-                </a>
+                    <a class="link footer-social-link" href="tel:+11234567890">
+                        <i class="fas fa-phone"></i>
+                    </a>
+
+                    <a class="link footer-social-link" href="mailto:your-email@example.com"> 
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
             </div>
 
 
