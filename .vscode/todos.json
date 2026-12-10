@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "945c8a66-3de4-4c9b-b31d-5cddcc1a93c9",
+      "title": "nav bar",
+      "done": false,
+      "note": "Have nav bar not be fixed to the top  but rather have it drop smaller when you start to scroll down  so it leaves just the links on the background from left to right (flex: row)\n\nfor mobile maybe just slide the hamburger menu over so logo in centered",
+      "createdAt": 1796870342110,
+      "updatedAt": 1796870426288,
+      "order": 1
+    }
+  ]
+}
