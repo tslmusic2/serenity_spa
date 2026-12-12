@@ -1,34 +1,76 @@
-import http from 'node:http'
 import { pool } from './data/database.js'
-import { sendJson } from './utilities/responses.js'
-import { getReqBody } from './utilities/getReqBody.js'
-import { isValidISODate } from './utilities/isValidJsonObject.ts'
-
 import express from 'express'
+import session from 'express-session'
 import cors from 'cors'
+import connectPgSimple from 'connect-pg-simple'
+import type { Response } from 'express'
 
 import { packagesRouter } from './routers/packagesRouters.ts'
 import { reservationsRouter } from './routers/reservationsRouters.ts'
+import { errorHandler } from './middleware/errorHandler.ts'
+import { authRouter } from './routers/authRouters.ts'
+import { createCsrfProtection } from './middleware/csrfProtection.ts'
 
 
 const app = express()
 
 const PORT = 8000
 
-app.use(cors())
+
+const frontendOrigin = process.env.FRONTEND_ORIGIN
+
+if (!frontendOrigin) {
+    throw new Error('FRONTEND_ORIGIN is not configured')
+}
+
+app.use(cors({
+    origin: new URL(frontendOrigin).origin,
+    credentials: true
+}))
 app.use(express.json())
 
 
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY
-if (!ADMIN_API_KEY) {
-     throw new Error('ADMIN_API_KEY is missing')
+//-----------------Sessions------------------------
+const secret = process.env.SESSION_SECRET
+
+if (!secret) {
+     throw new Error('SESSION_SECRET is not configured')
 }
+
+const PgSessionStore = connectPgSimple(session)
+
+const sessionStore = new PgSessionStore({
+    pool: pool
+})
+
+app.use(session({
+     store: sessionStore,
+     secret: secret,
+     resave: false,
+     rolling: true,
+     saveUninitialized: false,
+     cookie: {
+        httpOnly: true,
+        secure: false,  
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60 * 2
+     }
+}))
+//-------------------------------
+
+app.use(createCsrfProtection(frontendOrigin))
+
 
 app.use('/api/packages', packagesRouter)
 app.use('api/reservations', reservationsRouter)
+app.use('api/auth', authRouter)
 
 
-res.status(409).json({message: 'URL could not be found'})
 
+app.use((res:Response) => {
+    res.status(404).json({message: 'Endpoint not found'}) 
+})
+
+app.use(errorHandler)
 
 app.listen(PORT, () => console.log(`Connected on port: ${PORT}`))
