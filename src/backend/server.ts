@@ -10,6 +10,7 @@ import { reservationsRouter } from './routers/reservationsRouters.ts'
 import { errorHandler } from './middleware/errorHandler.ts'
 import { authRouter } from './routers/authRouters.ts'
 import { createCsrfProtection } from './middleware/csrfProtection.ts'
+import { globalLimiter } from './middleware/limiters/globalLimiter.ts'
 
 
 const app = express()
@@ -27,6 +28,7 @@ app.use(cors({
     origin: new URL(frontendOrigin).origin,
     credentials: true
 }))
+app.use('/api', globalLimiter)
 app.use(express.json())
 
 

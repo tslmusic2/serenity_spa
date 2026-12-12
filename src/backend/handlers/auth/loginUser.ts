@@ -4,6 +4,10 @@ import { pool } from '../../data/database.ts'
 import argon2 from 'argon2'
 import type { MessageResponse } from '../../types/types.ts'
 
+
+const DUMMY_PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=4$8JJL6azEF9iMlhTryDglgA$sP7gCtecfGuPrHY6LeL4kLB/13pC7yHCAO8HGMrC/To'
+
+
 export async function loginUser(
     req: Request,
     res: Response<MessageResponse>,
@@ -27,19 +31,17 @@ export async function loginUser(
         WHERE email = $1
     `, [email])
 
-    if (result.rowCount !== 1) {
-        res.status(401).json({message: 'Invalid Credentials'})
-        return
-    }
 
-    const user = loginDbUserRowSchema.parse(result.rows[0])
+    const user = result.rows[0] === undefined
+    ? null
+    : loginDbUserRowSchema.parse(result.rows[0])
 
+    const passwordHash = user?.password_hash ?? DUMMY_PASSWORD_HASH
 
+    const isVerified = await argon2.verify(passwordHash, password)
 
-    const isVerified = await argon2.verify(user.password_hash, password)
-    
-    if (!isVerified) {
-        res.status(401).json({message: 'Invalid Credentials'})
+    if (!user || !isVerified) {
+        res.status(401).json({ message: 'Invalid credentials' })
         return
     }
 
