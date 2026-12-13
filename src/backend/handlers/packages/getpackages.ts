@@ -26,6 +26,6 @@ export async function getPackages(
         return
     }
 
-    res.json({packages: parsedResult.data})
+    res.status(200).json({packages: parsedResult.data})
     
 }

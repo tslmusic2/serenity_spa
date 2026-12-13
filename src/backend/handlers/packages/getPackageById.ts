@@ -1,13 +1,18 @@
+import { packageDbRowSchema, reqPackageIdSchema } from "../../../Zod Schema/zodSchema.ts"
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
 
-FINISH
+
 export async function getPackageById(req: Request, res: Response): Promise<void> {
 
-    const id = Number(req.url.split('/').pop())
+    const id = reqPackageIdSchema.safeParse(req.params.id)
 
-    if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
-        return sendJson(res, 400, {message: 'id must be a number between 1 and 2147483647'})
+    if (!id.success) {
+        console.error(
+            'id validation failed',
+            id.error.issues)
+        res.status(500).json({message: 'Internal Server Error'})
+        return
     }
 
     const values = [id, true]
@@ -19,9 +24,15 @@ export async function getPackageById(req: Request, res: Response): Promise<void>
         AND is_active = $2;
         `, values)
 
-    if (result.rowCount === 0) {
-        return sendJson(res, 404, {message: 'id could not be found'})
+    const parsedResult = packageDbRowSchema.safeParse(result.rows)
+    
+    if (!parsedResult.success) {
+        console.error(
+            'getPackage: Database validation failed',
+            parsedResult.error.issues)
+        res.status(500).json({message: 'Internal Server Error'})
+        return
     }
 
-    return sendJson(res, 200, {message: 'request was successful', package: result.rows[0]})
+    res.status(200).json({package: result.rows[0]})
 }

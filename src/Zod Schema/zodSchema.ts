@@ -2,29 +2,9 @@ import * as z from 'zod'
 
 
 
-
-export const packageDbRowSchema = z.object({
-        id: z.int().positive(), 
-        package_name: z.string().nonempty(), 
-        duration_minutes: z.int().positive(), 
-        description: z.string().nonempty(), 
-        price: z.string()
-            .trim()
-            .min(1)
-            .pipe(z.coerce.number<string>().nonnegative())
-    })
-
-export const getDbPackagesSchema = z.array(packageDbRowSchema)
-
-export type PackageDbRow = z.infer<typeof packageDbRowSchema>
-export type PackageDbRowArray = z.infer<typeof getDbPackagesSchema>
-
-//-----------------------
-
-
+//==========Auth Schema ================================
 
 //----------Employee Registration------
-
 export const userRegisterSchema = z.object({
     email: z.string()
         .trim()
@@ -73,3 +53,53 @@ export const loginDbUserRowSchema = z.object({
 })
 
 export type LoginDbUserRow = z.infer<typeof loginDbUserRowSchema>
+
+//======================================================
+
+
+
+//===========Packages Schema ===========================
+
+//----------GET Package --------------
+export const packageDbRowSchema = z.object({
+        id: z.int().positive(), 
+        package_name: z.string().nonempty(), 
+        duration_minutes: z.int().positive(), 
+        description: z.string().nonempty(), 
+        price: z.string()
+            .trim()
+            .min(1)
+            .pipe(z.coerce.number<string>().nonnegative())
+    })
+
+export const getDbPackagesSchema = z.array(packageDbRowSchema)
+
+export type PackageDbRow = z.infer<typeof packageDbRowSchema>
+export type PackageDbRowArray = z.infer<typeof getDbPackagesSchema>
+
+export const reqPackageIdSchema = z.object({
+    id: z.int().positive()
+})
+
+export type ReqPackageId = z.infer<typeof reqPackageIdSchema>
+
+
+//----------POST Package --------------
+
+export const postPackageSchema = z.strictObject({ 
+    package_name: z.string().trim().nonempty().max(100), 
+    duration_minutes: z.int32().positive().max(50000), 
+    description: z.string().trim().nonempty().max(2000), 
+    price: z.number()
+        .nonnegative()
+        .max(99999999.99)
+        .multipleOf(0.01),
+    max_daily_bookings: z.int32().positive().nullish(),
+    is_active: z.boolean().default(true)
+})
+
+export type PostPackage = z.infer<typeof postPackageSchema>
+
+export const updatePackageSchema = postPackageSchema.partial()
+
+export type UpdatePackage = z.infer<typeof postPackageSchema>

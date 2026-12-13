@@ -28,6 +28,7 @@ app.use(cors({
     origin: new URL(frontendOrigin).origin,
     credentials: true
 }))
+
 app.use('/api', globalLimiter)
 app.use(express.json())
 
