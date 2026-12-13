@@ -11,6 +11,7 @@ import { errorHandler } from './middleware/errorHandler.ts'
 import { authRouter } from './routers/authRouters.ts'
 import { createCsrfProtection } from './middleware/csrfProtection.ts'
 import { globalLimiter } from './middleware/limiters/globalLimiter.ts'
+import { adminRouter } from './routers/adminRouters.ts'
 
 
 const app = express()
@@ -63,10 +64,11 @@ app.use(session({
 
 app.use(createCsrfProtection(frontendOrigin))
 
-
-app.use('/api/packages', packagesRouter)
-app.use('api/reservations', reservationsRouter)
 app.use('api/auth', authRouter)
+app.use('/api/packages', packagesRouter)
+app.use('/api/admin', adminRouter)
+app.use('api/reservations', reservationsRouter)
+
 
 
 

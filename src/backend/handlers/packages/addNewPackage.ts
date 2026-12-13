@@ -10,36 +10,47 @@ export async function addNewPackage(
 ): Promise<void> {
 
    //package_name, duration_minutes, description, price, max_daily_bookings, is_active
-    const parsedpostPackage = postPackageSchema.safeParse(req.body)
+    const parsedPostPackage = postPackageSchema.safeParse(req.body)
 
-    if (!parsedpostPackage.success) {
-        console.error(
-            'postPackage validation failed',
-            parsedpostPackage.error.issues)
-        res.status(400).json({message: 'Invalid package data'})
+    if (!parsedPostPackage.success) {
+        res.status(400).json({
+            message: 'Invalid package data',
+            issues: parsedPostPackage.error.issues
+        })
         return
     }
 
-       
+    const {
+        package_name,
+        duration_minutes,
+        description,
+        price,
+        max_daily_bookings,
+        is_active
+    } = parsedPostPackage.data
 
-    const parsedpostPackageKeys = Object.keys(parsedpostPackage.data)
-
-    const placeholders = parsedpostPackageKeys.map((_field, index) => `$${index + 1}`).join(', ')
-
-    const values = Object.values(parsedpostPackage.data)
 
 
     const result = await pool.query(`
         INSERT INTO packages(
-            ${parsedpostPackageKeys}
-        ) VALUES (
-            ${placeholders}
-        )
-        RETURNING package_name;
-        `, values)
+            package_name,
+        duration_minutes,
+        description,
+        price,
+        max_daily_bookings,
+        is_active
+        ) VALUES ($1, $2, $3, $4, $5, $6);
+        `, [package_name,
+        duration_minutes,
+        description,
+        price,
+        max_daily_bookings ?? null,
+        is_active])
 
-    const packageName = result.rows[0].package_name
+    if (result.rowCount !== 1) {
+        throw new Error('addNewPackage: Package creation failed')
+    }
+
     
-    res.status(201).json({message: `The ${packageName} package was successfully created`})
-    return
+    res.status(201).json({message: `The ${package_name} package was successfully created`})
 }

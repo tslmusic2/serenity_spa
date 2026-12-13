@@ -1,50 +1,82 @@
-import { updatePackageSchema } from "../../../Zod Schema/zodSchema.ts"
+import { adminPackageDbRowSchema, reqParamIdSchema, updatePackageSchema } from "../../../Zod Schema/zodSchema.ts"
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
-import type { IssuesErrorResponse, MessageResponse } from "../../types/types.ts"
+import type { IssuesErrorResponse, MessageResponse, UpdatePackagesResponse } from "../../types/types.ts"
 
 export async function updatePackage(
-    req: Request, 
-    res: Response<MessageResponse | IssuesErrorResponse>
+    req: Request<{ id: string }>, 
+    res: Response<UpdatePackagesResponse | IssuesErrorResponse | MessageResponse>
 ): Promise<void> {
 
    //package_name, duration_minutes, description, price, max_daily_bookings, is_active
-    const parsedpostPackage = updatePackageSchema.safeParse(req.body)
+    const parsedUpdatePackage = updatePackageSchema.safeParse(req.body)
 
-    if (!parsedpostPackage.success) {
-        console.error(
-            'postPackage validation failed',
-            parsedpostPackage.error.issues)
-        res.status(400).json({message: 'Invalid package data'})
+    if (!parsedUpdatePackage.success) {
+        res.status(400).json({
+            message: 'Invalid package data',
+            issues: parsedUpdatePackage.error.issues
+        })
         return
     }
 
 
+    const parsedId = reqParamIdSchema.safeParse(req.params.id)
+
+    if (!parsedId.success) {
+        res.status(400).json({
+            message: 'Invalid package ID'
+        })
+        return
+    }
+
+    const id = parsedId.data
 
 
-    const 
+    const updatePackageKeys = Object.keys(parsedUpdatePackage.data)
 
-    const setFields = parsedReqArr.map((field, index) => 
+
+    const setFields = updatePackageKeys.map((field, index) => 
         `${field} = $${index + 1}`
     )
 
     const idPlaceholder = `$${setFields.length + 1}`
 
-    const values = Object.values(parsedReqBody)
+    const values = Object.values(parsedUpdatePackage.data)
     values.push(id)
 
     const result = await pool.query(`
         UPDATE packages
         SET ${setFields.join(', ')}
         WHERE id = ${idPlaceholder}  
-        RETURNING * 
+        RETURNING id,
+            package_name,
+            duration_minutes,
+            description,
+            price,
+            max_daily_bookings,
+            is_active;
         `, values)
 
     if (result.rowCount === 0) {
-        return sendJson(res, 404, {message: 'Package could not be found'})
+        res.status(404).json({
+            message: 'Package not found'
+        })
+        return
     }
 
-    return sendJson(res, 200, {message: 'Package successfully updated', package: result.rows})
+    const parsedUpdateResult = adminPackageDbRowSchema.safeParse(result.rows[0])
 
+    if (!parsedUpdateResult.success) {
+        console.error(
+            `updatePackage: Database validation failed for package ${id}`,
+            parsedUpdateResult.error.issues
+        )
+        res.status(500).json({message: 'Internal Server Error'})
+        return
+    }
+
+
+    res.status(200).json({message: 'Package successfully updated', package: parsedUpdateResult.data})
+    return
 
 }

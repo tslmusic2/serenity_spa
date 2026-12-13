@@ -1,4 +1,4 @@
-import type { PackageDbRow, PackageDbRowArray } from "../../Zod Schema/zodSchema.ts"
+import type { AdminPackageRow, PackageRow } from "../../Zod Schema/zodSchema.ts"
 import type { ZodError } from 'zod'
 
 import 'express-session'
@@ -19,11 +19,15 @@ export type ObjectValidation =
 
 
 export type GetPackageResponse = {
-    packages: PackageDbRow
+    package: PackageRow
 }
 
 export type GetPackagesResponse = {
-    packages: PackageDbRowArray
+    packages: PackageRow[]
+}
+
+export type GetAdminPackagesResponse = {
+    packages: AdminPackageRow[]
 }
 
 
@@ -34,4 +38,9 @@ export type MessageResponse = {
 export type IssuesErrorResponse = {
     message: string
     issues: ZodError['issues']
+}
+
+export type UpdatePackagesResponse = {
+    message: string
+    package: AdminPackageRow
 }
