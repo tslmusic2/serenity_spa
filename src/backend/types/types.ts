@@ -1,4 +1,4 @@
-import type { AdminPackageRow, PackageRow } from "../../Zod Schema/zodSchema.ts"
+import type { AdminPackageRow, NewReservationRow, PackageRow } from "../../Zod Schema/zodSchema.ts"
 import type { ZodError } from 'zod'
 
 import 'express-session'
@@ -12,12 +12,7 @@ declare module 'express-session' {
 
 
 
-export type ObjectValidation = 
-{valid: true, data: object}
-| {valid: boolean, message: string}
-
-
-
+//======Response Types===============
 export type GetPackageResponse = {
     package: PackageRow
 }
@@ -43,4 +38,9 @@ export type IssuesErrorResponse = {
 export type UpdatePackagesResponse = {
     message: string
     package: AdminPackageRow
+}
+
+export type NewReservationResponse = {
+    message: string
+    reservation: NewReservationRow
 }

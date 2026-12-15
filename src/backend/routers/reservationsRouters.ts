@@ -1,14 +1,22 @@
 import express from 'express'
 import { postNewReservation } from '../handlers/reservations/postNewReservation.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
+import { requireAdmin } from '../middleware/requireAdmin.ts'
 
 
 export const reservationsRouter = express.Router()
 
+
+reservationsRouter.post('/', postNewReservation) //user can book a reservation
+//----do i need a separate one for an employee to add a reservation ex: via phone??
+
+//reservationsRouter.get('/')  //user can see open reservation times????
+
+
+//EMPLOYEE ROUTES
 reservationsRouter.use(requireAuth)
 
-reservationsRouter.get('/')  //user can get their reservations
-reservationsRouter.get('/:id') //user can get a single reservation
-reservationsRouter.post('/', postNewReservation)
-reservationsRouter.patch('/:id') //user can change a reservation
-reservationsRouter.patch('/cancel') //user can cancel a reservation
+
+//reservationsRouter.get('/')  //admin can get all reservations
+//reservationsRouter.get('/:id') //admin can get a single reservation
+//reservationsRouter.patch('/:id') //admin can change a reservation  ALSO cancel

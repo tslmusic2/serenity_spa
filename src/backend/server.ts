@@ -64,15 +64,15 @@ app.use(session({
 
 app.use(createCsrfProtection(frontendOrigin))
 
-app.use('api/auth', authRouter)
+app.use('/api/auth', authRouter)
 app.use('/api/packages', packagesRouter)
 app.use('/api/admin', adminRouter)
-app.use('api/reservations', reservationsRouter)
+app.use('/api/reservations', reservationsRouter)
 
 
 
 
-app.use((res:Response) => {
+app.use((_req, res:Response) => {
     res.status(404).json({message: 'Endpoint not found'}) 
 })
 

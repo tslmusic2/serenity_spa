@@ -5,6 +5,7 @@ import { addNewPackage } from "../handlers/packages/addNewPackage.ts";
 import { updatePackage } from "../handlers/packages/updatePackage.ts";
 import { requireAuth } from "../middleware/requireAuth.ts";
 import { requireAdmin } from "../middleware/requireAdmin.ts";
+import { packageModificationLimiter } from "../middleware/limiters/packagesRateLimiters.ts";
 
 
 export const packagesRouter = express.Router()
@@ -18,6 +19,9 @@ packagesRouter.get('/:id', getPackageById)
 
 // AUTHENTICATION AND AUTHORIZATION
 packagesRouter.use(requireAuth, requireAdmin)
+
+// RATE LIMITING
+packagesRouter.use(packageModificationLimiter)
 
 
 // ADMIN ROUTES
