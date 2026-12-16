@@ -1,6 +1,6 @@
-import { test } from 'node:test'
+import { test, describe, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { loginDbUserRowSchema, loginUserSchema, userRegisterSchema } from '../../../../Zod Schema/zodSchema.ts'
+import { authenticatedUserSchema, loginDbUserRowSchema, loginUserSchema, userRegisterSchema } from '../../../../zod-schema/authZodSchema.ts'
 import { ZodError } from 'zod'
 
 
@@ -258,4 +258,87 @@ test('loginDbUserRowSchema doesnt throw error with a valid id and password', () 
 
     const result = loginDbUserRowSchema.parse(databaseRow)
     assert.deepEqual(result, databaseRow)
+})
+
+
+
+//====================authenticatedUserSchema Tests====================
+
+const usersArray= [
+    { id: 5, role: 'admin', expected: true},	//Valid
+    { id: 5, role: 'employee', expected: true },	//Valid
+    { id: 5, role: 'customer', expected: false },	//Throws ZodError
+    { id: 0, role: 'admin', expected: false }	//Throws ZodError
+]
+
+for (const {id, role, expected} of usersArray) {
+    test(`authenticatedUserSchema ${expected ? 'accepts' : 'rejects'} user`, () => {
+        const userData = {
+            id: id,
+            role: role
+        }
+
+        if (expected) {
+            const result = authenticatedUserSchema.safeParse(userData)
+
+            assert.deepEqual(result.success, expected)
+        }
+        if (!expected) {
+            assert.throws(() => authenticatedUserSchema.parse(userData), ZodError)
+        } 
+    })
+}
+
+
+
+//=========================lifecycle hook testing========================
+
+describe('User registration validation', () => {
+
+    let registrationData: {
+        email: string
+        password: string
+        role: string
+    }
+
+    beforeEach(() => {
+        registrationData = {
+            email: 'employee@example.com',
+            password: 'TestPassword123!',
+            role: 'employee'
+        }
+    })
+
+    test('Accepts valid administrator registration', () => {
+
+        registrationData.role = 'admin'
+
+        const result = userRegisterSchema.parse(registrationData)
+
+        assert.equal(result.role, 'admin')
+    })
+
+    test('Rejects registration with an invalid email', () => {
+
+        registrationData.email = 'invalid-email'
+
+        const result = userRegisterSchema.safeParse(registrationData)
+
+        assert.ok(!result.success)
+
+        assert.ok(
+            result.error.issues.some(issue => issue.path[0] === 'email')
+        )
+    })
+
+    test('Rejects registration with an empty password', () => {
+        registrationData.password = ''
+
+        const result = userRegisterSchema.safeParse(registrationData)
+
+        assert.ok(!result.success)
+        assert.ok(
+            result.error.issues.some(issue => issue.path[0] === 'password')
+        )
+    })
 })

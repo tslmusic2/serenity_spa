@@ -1,5 +1,5 @@
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
-import { loginUserSchema } from '../../../Zod Schema/zodSchema.ts'
+import { loginUserSchema } from '../../../zod-schema/authZodSchema.ts'
 import type { Request } from "express";
 
 const MINUTE = 60 * 1000

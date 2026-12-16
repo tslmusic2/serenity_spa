@@ -9,6 +9,15 @@
       "createdAt": 1796870342110,
       "updatedAt": 1796870426288,
       "order": 1
+    },
+    {
+      "id": "72b0dac5-d5d8-4677-8fcc-161f0c614886",
+      "title": "Add employee to reservations table",
+      "done": false,
+      "note": "I will need this to link with each reservation\nthis way I can do a few things\n1) for admin dashboard i can GET schedule\n     this will show available time slots AND whos working when\n         it will show a colored bar over the duration of a massage with the employees name \n                  and the package it is\n2)  I can simply GET each employees daily schedule as well",
+      "createdAt": 1797385235457,
+      "updatedAt": 1797385395565,
+      "order": 2
     }
   ]
 }

@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express"
 import { pool } from "../data/database.ts"
-import { authenticatedUserSchema, type AuthLocals } from "../../Zod Schema/zodSchema.ts"
+import { authenticatedUserSchema, type AuthLocals } from "../../zod-schema/authZodSchema.ts"
 import type { MessageResponse } from "../types/types.ts"
 
 export async function requireAuth(

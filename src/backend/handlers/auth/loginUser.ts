@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express'
-import { loginDbUserRowSchema, loginUserSchema } from '../../../Zod Schema/zodSchema.ts'
+import { loginDbUserRowSchema, loginUserSchema } from '../../../zod-schema/authZodSchema.ts'
 import { pool } from '../../data/database.ts'
 import argon2 from 'argon2'
 import type { MessageResponse } from '../../types/types.ts'

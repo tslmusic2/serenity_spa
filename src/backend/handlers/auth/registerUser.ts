@@ -1,5 +1,5 @@
 import argon2 from 'argon2'
-import { userRegisterSchema } from '../../../Zod Schema/zodSchema.ts'
+import { userRegisterSchema } from '../../../zod-schema/authZodSchema.ts'
 import { pool } from '../../data/database.ts'
 import type { Request, Response } from "express"
 import type { IssuesErrorResponse, MessageResponse } from '../../types/types.ts'

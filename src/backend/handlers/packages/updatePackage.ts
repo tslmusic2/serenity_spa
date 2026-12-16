@@ -1,4 +1,4 @@
-import { adminPackageDbRowSchema, reqParamIdSchema, updatePackageSchema } from "../../../Zod Schema/zodSchema.ts"
+import { adminPackageDbRowSchema, reqParamIdSchema, updatePackageSchema } from "../../../zod-schema/packagesZodSchema.ts"
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
 import type { IssuesErrorResponse, MessageResponse, UpdatePackagesResponse } from "../../types/types.ts"

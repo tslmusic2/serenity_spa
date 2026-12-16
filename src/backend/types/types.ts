@@ -1,4 +1,5 @@
-import type { AdminPackageRow, NewReservationRow, PackageRow } from "../../Zod Schema/zodSchema.ts"
+import type { AdminPackageRow, PackageRow } from "../../zod-schema/packagesZodSchema.ts"
+import type { NewReservationRow } from "../../zod-schema/reservationsZodSchema.ts"
 import type { ZodError } from 'zod'
 
 import 'express-session'

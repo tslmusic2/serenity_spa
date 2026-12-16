@@ -1,7 +1,7 @@
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
 
-import { getAdminDbPackagesSchema } from "../../../Zod Schema/zodSchema.ts"
+import { getAdminDbPackagesSchema } from "../../../zod-schema/packagesZodSchema.ts"
 import type { GetAdminPackagesResponse, MessageResponse } from "../../types/types.ts"
 
 

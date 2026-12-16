@@ -1,6 +1,6 @@
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
-import { getDbPackagesSchema } from "../../../Zod Schema/zodSchema.ts"
+import { getDbPackagesSchema } from "../../../zod-schema/packagesZodSchema.ts"
 import type { GetPackagesResponse, MessageResponse } from "../../types/types.ts"
 
 

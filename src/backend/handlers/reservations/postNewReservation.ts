@@ -1,7 +1,20 @@
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
 import type { IssuesErrorResponse, MessageResponse, NewReservationResponse } from "../../types/types.ts"
-import { customerInfoRowSchema, getPackageDbRowSchema, getPackagesDbRowsSchema, newReservationDbRow, postReservationSchema} from "../../../Zod Schema/zodSchema.ts"
+import { 
+    customerInfoRowSchema, 
+    futureAppointmentDbRowSchema, 
+    getPackageDbRowSchema, 
+    newReservationDbRow, 
+    postReservationSchema, 
+    reservationCountDbRowSchema, 
+    reservationTimeDbRowsSchema
+} from "../../../zod-schema/reservationsZodSchema.ts"
+import { CLOSING_HOUR, LATEST_START_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../../config/businessConfig.ts"
+
+
+
+//*****See businessConfig.ts for BOLD const if needed to update ******/
 
 
 export async function postNewReservation(
@@ -33,8 +46,8 @@ export async function postNewReservation(
 
     //time must be between 9 and 18:00   but 17:00 for 2hr packages  and 14:00 for 5hr packages
     const [hours = 0, min = 0] = appointmentTime.split(':').map(Number)
-    if(hours < 9 || hours > 18) {
-        res.status(400).json({message: 'appointmentTime must be between 9:00(9am) and 18:00(6pm)'})
+    if(hours < OPENING_HOUR || hours > LATEST_START_HOUR) {
+        res.status(400).json({message: `appointmentTime must be between ${OPENING_HOUR} and ${LATEST_START_HOUR}`})
         return
     }
     if (min !== 0) {
@@ -45,6 +58,7 @@ export async function postNewReservation(
 
 //-----------------APPOINTMENT TRY/CATCH and CREATION---------------------------
     const client = await pool.connect()
+    let destroyClient = false
 
     try {
 
@@ -61,33 +75,26 @@ export async function postNewReservation(
         const result = await client.query(`
             SELECT id, price, duration_minutes, max_daily_bookings FROM packages
             WHERE id = $1
-            AND is_active = $2
+            AND is_active = TRUE
             FOR SHARE;
-            `, [packageId, 'true'])
+            `, [packageId])
 
         if(result.rowCount === 0) {
             await client.query('ROLLBACK')
-            res.status(400).json({message: 'package doesnt exist or is inactive'})
+            res.status(404).json({message: 'package doesnt exist or is inactive'})
             return
         }
 
-        const selectedPackage = getPackagesDbRowsSchema.parse(result.rows)
+        const selectedPackage = getPackageDbRowSchema.parse(result.rows[0])
 
-        
-        const packageInfo = selectedPackage.find(pkg => pkg.id = packageId)
-        
-        if (packageInfo === undefined) {
-            res.status(400).json({message: 'missing package data'})
-            return
-        }
 
-        const { id, price, duration_minutes, max_daily_bookings } = packageInfo
+        const { id, price, duration_minutes, max_daily_bookings } = selectedPackage
 
 
         //checks appointment will end before close
-        if (hours * 60 + duration_minutes > 19 * 60) {
+        if (hours * 60 + duration_minutes > CLOSING_HOUR * 60) {
             await client.query('ROLLBACK')
-            res.status(400).json({message: 'appointment would finish after close.  appointment must finish by 19:00'})
+            res.status(400).json({message: `appointment would finish after close.  appointment must finish by ${CLOSING_HOUR}`})
             return
         }
 
@@ -97,8 +104,12 @@ export async function postNewReservation(
             ($1::date + $2::time) >
             (clock_timestamp()AT TIME ZONE 'America/Costa_Rica') AS is_future;
             `, [appointmentDate, appointmentTime])
+
+        const { is_future } = futureAppointmentDbRowSchema.parse(
+            futureResult.rows[0]
+        )
     
-        if (!futureResult.rows[0].is_future) {
+        if (!is_future) {
             await client.query('ROLLBACK')
             res.status(400).json({message: 'Appointments can only be booked for future timeframes in Costa Rica time'})
             return
@@ -107,40 +118,46 @@ export async function postNewReservation(
         
         //counting this package’s non-cancelled reservations on the requested date and comparing that count with max_daily_bookings
         const reservationCount = await client.query(`
-                SELECT id FROM reservations
-                    WHERE appointment_date = $1
-                    AND package_id = $2
-                    AND status != ($3)
-            `, [appointmentDate, id, 'cancelled'])
+                SELECT COUNT(*)::int AS reservation_count
+                FROM reservations
+                WHERE appointment_date = $1
+                AND package_id = $2
+                AND status != 'cancelled';
+            `, [appointmentDate, id])
 
+        const { reservation_count } = reservationCountDbRowSchema.parse(reservationCount.rows[0])
 
 
         if (max_daily_bookings !== null && 
-            reservationCount.rowCount !== null &&
-            reservationCount.rowCount >= max_daily_bookings
+            reservation_count >= max_daily_bookings
         ) {
             await client.query('ROLLBACK')
-            res.status(400).json({message: 'There are no more appointments available on the requested date for your requested package'})   
+            res.status(409).json({message: 'There are no more appointments available on the requested date for your requested package'})   
             return  
         }
 
          //Check overlapping appointments
         const appointmentCount = await client.query(`
-                SELECT id, appointment_time, booking_duration_minutes FROM reservations
+                SELECT appointment_time, booking_duration_minutes FROM reservations
                     WHERE appointment_date = $1
-                    AND status != ($2)
-            `, [appointmentDate, 'cancelled'])
+                    AND status != 'cancelled'
+            `, [appointmentDate])
 
-        const existingReservations = appointmentCount.rows
+        const existingReservations = reservationTimeDbRowsSchema.parse(
+                appointmentCount.rows
+            )
 
-        const reservationTimes = []
+        const reservationTimes: {
+            startTime: number
+            endTime: number
+        }[] = []
+
         for (const reservation of existingReservations) {
-            const [hours,minutes] = reservation.appointment_time.split(':').map(Number)
+            const [hours = 0,minutes = 0] = reservation.appointment_time.split(':').map(Number)
             const startTime = hours * 60 + minutes
             const endTime = startTime + reservation.booking_duration_minutes
 
             reservationTimes.push({startTime, endTime})
-
         }
 
         const newReservationStart = hours * 60 + min
@@ -153,9 +170,9 @@ export async function postNewReservation(
                     activeCount += 1
             }
 
-            if(activeCount >= 4) {
+            if (activeCount >= MAX_SIMULTANEOUS_APPOINTMENTS) {
                 await client.query('ROLLBACK')
-                res.status(400).json({message: 'There are no more appointments available for this time frame'})
+                res.status(409).json({message: 'There are no more appointments available for this time frame'})
                 return
             }
         }
@@ -184,11 +201,11 @@ export async function postNewReservation(
             customerInfo = existingCustomerResult.rows[0]
         }
 
-        const customerId = customerInfoRowSchema.parse(customerInfo)   
+        const { id: customerId } = customerInfoRowSchema.parse(customerInfo)   
 
         
         const reservationValues = [
-            customerId.id, 
+            customerId, 
             appointmentDate, 
             appointmentTime,
             packageId,
@@ -209,8 +226,9 @@ export async function postNewReservation(
                 $1, $2, $3, $4, $5, $6
             )
                 RETURNING 
+                    id,
                     customer_id, 
-                    appointment_date, 
+                    to_char(appointment_date, 'YYYY-MM-DD') AS appointment_date, 
                     appointment_time, 
                     package_id, 
                     booking_price, 
@@ -224,11 +242,15 @@ export async function postNewReservation(
         res.status(201).json({message: 'Reservation was made successfully', reservation: newReservationRow})
 
     } catch (err) {
-        await client.query('ROLLBACK')
+        try {
+            await client.query('ROLLBACK')
+        } catch (rollbackError) {
+            destroyClient = true
+            console.error('postNewReservation: Rollback failed', rollbackError)
+        }
+
         throw err
     } finally {
-        client.release()
+        client.release(destroyClient)
     }
-
-
 }

@@ -2,6 +2,7 @@ import express from 'express'
 import { postNewReservation } from '../handlers/reservations/postNewReservation.ts'
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireAdmin } from '../middleware/requireAdmin.ts'
+import { getReservationAvailability } from '../handlers/reservations/getAvailability.ts'
 
 
 export const reservationsRouter = express.Router()
@@ -10,7 +11,10 @@ export const reservationsRouter = express.Router()
 reservationsRouter.post('/', postNewReservation) //user can book a reservation
 //----do i need a separate one for an employee to add a reservation ex: via phone??
 
-//reservationsRouter.get('/')  //user can see open reservation times????
+
+reservationsRouter.get('/availability', getReservationAvailability)  //user can see open reservation times????
+
+
 
 
 //EMPLOYEE ROUTES

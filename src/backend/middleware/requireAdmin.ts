@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express"
 import type { MessageResponse } from "../types/types.ts"
-import type { AuthLocals } from "../../Zod Schema/zodSchema.ts"
+import type { AuthLocals } from "../../zod-schema/reservationsZodSchema.ts"
 
 export function requireAdmin(
     _req:Request, 

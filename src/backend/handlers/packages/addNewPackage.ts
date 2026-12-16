@@ -1,4 +1,4 @@
-import { postPackageSchema } from "../../../Zod Schema/zodSchema.ts"
+import { postPackageSchema } from "../../../zod-schema/packagesZodSchema.ts"
 import { pool } from "../../data/database.ts"
 import type { Request, Response } from 'express'
 import type { IssuesErrorResponse, MessageResponse } from "../../types/types.ts"
