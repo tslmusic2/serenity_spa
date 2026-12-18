@@ -96,3 +96,23 @@ export type ReservationTimeDbRows = z.infer<typeof reservationTimeDbRowsSchema>
 
 
 //--------- GET availability Schema ------------
+
+export const getReservationReqParams = z.strictObject({
+    packageId: z.int32().positive(),
+    date: z.iso.date()
+})
+
+export const packageAvailabilityDbRowSchema = newReservationDbRow.pick({
+    appointment_date: true,
+    appointment_time: true,
+    booking_duration_minutes: true,
+    })
+    .extend({
+        max_daily_bookings: true
+    })
+
+export type PackageAvailability = z.infer<typeof packageAvailabilityDbRowSchema>
+
+export const getPackageAvailabilityDbRowSchema = z.array(packageAvailabilityDbRowSchema)
+
+export type getPackageAvailabilityDbRow = z.infer<typeof getPackageAvailabilityDbRowSchema>
