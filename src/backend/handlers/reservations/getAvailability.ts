@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { CLOSING_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../../config/businessConfig.ts";
+import { CLOSING_HOUR, LATEST_START_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../../config/businessConfig.ts";
 import { pool } from "../../data/database.ts";
 import { getPackageAvailabilityDbRowSchema, getReservationReqParams} from "../../../zod-schema/reservationsZodSchema.ts";
 import type { IssuesErrorResponse } from "../../types/types.ts";
@@ -39,21 +39,34 @@ export async function getReservationAvailability(
 
     const packageAvailability = getPackageAvailabilityDbRowSchema.parse(getReservations)
 
-    /*if (#of reservations >= maxDailyBookings) {
+    
+
+    let availableTimes = []
+    for (let i = OPENING_HOUR; i < LATEST_START_HOUR; i++) {
+
+        const appointmentTimes = packageAvailability.filter(reservation => reservation.appointment_time)
+
+
+       /*if (#of packageId reservations >= maxDailyBookings) {
         return 'No Available Appointments Today'
-    }*/
+    }*/ 
 
 
-    for (let i = OPENING_HOUR; i < CLOSING_HOUR; i++) {
 
-        
+    //MAX_SIMULTANEOUS_APPOINTMENTS = 4
+        //appointment_time + duration
+        //see times where this is happening and then theres no more than 4 allowed
+        if (appointmentTime + bookingDurationMinutes)
+
+
+
     }
 
 
 
    /* return {
-            "date": "2026-12-20",
-            "packageId": 3,
+            "date": "2026-12-20",   date,
+            "packageId": 3,         packageId,
             "availableTimes": [
                 "09:00",
                 "10:00",

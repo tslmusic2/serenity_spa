@@ -45,3 +45,12 @@ export type NewReservationResponse = {
     message: string
     reservation: NewReservationRow
 }
+
+export type AvailabilityValidationResponse = 
+{
+    valid: true
+} |
+{
+    valid: false
+    message: string
+}

@@ -32,11 +32,25 @@ img {
     font-family: var(--font1);
 }
 
+.philosophy-text-header {
+    font-size: 2rem;
+    font-weight: 400;
+    text-align: center;
+}
+
+.philosophy-text {
+    font-size: 1.2rem;
+    max-width: 25ch;
+}
+
+.philosophy-h1,
 .packages-h1-mobile,
 .packages-h1-desktop {
     font-size: 2rem;
     font-weight: 400;
     text-align: center;
+    padding: 1em;
+    max-width: 35em;
 }
 
 .packages-h1-desktop {
@@ -112,31 +126,63 @@ img {
 
 /*========LAYOUT=================*/
 
+/*---- Philosophy --------*/
+.philosophy-container {
+    background-image: url(../images/philosophy-background.webp);
+    background-position: center;
+    background-size: cover;
+    display: flex;
+    margin: 3em;
+    padding: 3em;
+    box-shadow: 
+        0 4px 16px rgba(0, 0, 0, 0.22),
+        0 14px 28px rgba(0, 0, 0, 0.32);
+}
+
+
+
 /*---- Packages --------*/
-/*.packages-background {
+.packages-background-div {
     background-image: url(../images/packages-background.webp);
     background-position: bottom;
     background-size: cover;
-}*/
+    position:fixed;
+    inset: auto 0 0 0;
+    z-index: -1;
+    height: 85vh;
+}
+
+.packages-content {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(35vh + 2rem);
+
+  pointer-events: none;
+}
 
 .packages-container-grid {
     display: grid;
     gap: 2em;
-    grid-template-columns: minmax(5em, 30em);
+    grid-template-columns: minmax(5em, 20em);
     grid-template-rows: auto;
     padding: 3em;
-
-
+    justify-content: center;
+    align-items: center;
 }
 
 .package-card-grid {
     display: grid;
-    grid-template-rows: 5fr, 1fr;
+    grid-template-rows: 2fr 1fr;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 
         0 4px 16px rgba(0, 0, 0, 0.22),
         0 14px 28px rgba(0, 0, 0, 0.32);
+}
+
+.package-card-grid img {
+    width: 100%;
+    height: 15em;
 }
 
 .package-info-grid {
@@ -193,6 +239,12 @@ img {
 
 
 /*---- Contact Form ----*/
+/*.contact-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}*/
+
 .contact-container {
     background-image: url("../images/contact-form-image.webp");
     background-position: center;
@@ -201,6 +253,8 @@ img {
     padding: 3em;
     border-radius: 8px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
+    /*max-width: 40em;
+    align-self: center;*/
 }
 
 
@@ -366,8 +420,11 @@ label {
 
     .packages-h1-desktop {
         display:block ;
+        max-width: 32ch;
+        margin-inline: auto;
     }
 
+    
     
 }
 
@@ -375,11 +432,25 @@ label {
 @media(min-width: 55em) {
 
    .nav-container {
-        height: 12em;
+        height: 9em;
    }
    body {
     padding-top: 12em;
    }
+    .packages-container-grid {
+        display: grid;
+        gap: 2em;
+        grid-template-columns: minmax(5em, 20em) minmax(5em, 20em);
+    }
+
+    .footer-container{
+        flex-direction: row;
+        justify-content: space-evenly;
+        align-items: flex-start;
+        min-height: 45vh;
+        margin-top: 1em;
+    }
+
 }
 
 
@@ -389,6 +460,6 @@ label {
 @media(min-width: 80em) {
 
    html {
-        font-size: 1.5rem;
+        font-size: 1.2rem;
     }
 }
