@@ -6,11 +6,9 @@ import {
     futureAppointmentDbRowSchema, 
     getPackageDbRowSchema, 
     newReservationDbRow, 
-    postReservationSchema, 
-    reservationCountDbRowSchema, 
-    reservationTimeDbRowsSchema
+    postReservationSchema
 } from "../../../zod-schema/reservationsZodSchema.ts"
-import { CLOSING_HOUR, LATEST_START_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../../config/businessConfig.ts"
+import { appointmentDuringOpenHours, appointmentEndsBeforeClose, checkDailyBookingLimit, checkAppointmentCapacity, getExistingReservations } from "../../utilities/availabilityCalculations.ts"
 
 
 
@@ -45,13 +43,9 @@ export async function postNewReservation(
 
 
     //time must be between 9 and 18:00   but 17:00 for 2hr packages  and 14:00 for 5hr packages
-    const [hours = 0, min = 0] = appointmentTime.split(':').map(Number)
-    if(hours < OPENING_HOUR || hours > LATEST_START_HOUR) {
-        res.status(400).json({message: `appointmentTime must be between ${OPENING_HOUR} and ${LATEST_START_HOUR}`})
-        return
-    }
-    if (min !== 0) {
-        res.status(400).json({message: 'appointmentTime mimutes must be on the hour(:00)'})
+    const appointmentDuringOpenHoursResult = appointmentDuringOpenHours(appointmentTime)
+    if (!appointmentDuringOpenHoursResult.valid) {
+        res.status(400).json({message: appointmentDuringOpenHoursResult.message})
         return
     }
 
@@ -88,13 +82,14 @@ export async function postNewReservation(
         const selectedPackage = getPackageDbRowSchema.parse(result.rows[0])
 
 
-        const { id, price, duration_minutes, max_daily_bookings } = selectedPackage
+        const { price, duration_minutes, max_daily_bookings } = selectedPackage
 
 
         //checks appointment will end before close
-        if (hours * 60 + duration_minutes > CLOSING_HOUR * 60) {
+        const endsBeforeCloseResult = appointmentEndsBeforeClose(appointmentTime, duration_minutes)
+        if (!endsBeforeCloseResult.valid) {
             await client.query('ROLLBACK')
-            res.status(400).json({message: `appointment would finish after close.  appointment must finish by ${CLOSING_HOUR}`})
+            res.status(400).json({message: endsBeforeCloseResult.message})
             return
         }
 
@@ -117,65 +112,37 @@ export async function postNewReservation(
 
         
         //counting this package’s non-cancelled reservations on the requested date and comparing that count with max_daily_bookings
-        const reservationCount = await client.query(`
-                SELECT COUNT(*)::int AS reservation_count
-                FROM reservations
-                WHERE appointment_date = $1
-                AND package_id = $2
-                AND status != 'cancelled';
-            `, [appointmentDate, id])
+        const checkDailyBookingLimitResult =  await checkDailyBookingLimit(
+            appointmentDate, 
+            packageId,
+            max_daily_bookings,
+            client
+        )
 
-        const { reservation_count } = reservationCountDbRowSchema.parse(reservationCount.rows[0])
-
-
-        if (max_daily_bookings !== null && 
-            reservation_count >= max_daily_bookings
-        ) {
+        if (!checkDailyBookingLimitResult.valid) {
             await client.query('ROLLBACK')
-            res.status(409).json({message: 'There are no more appointments available on the requested date for your requested package'})   
+            res.status(409).json({message: checkDailyBookingLimitResult.message})   
             return  
         }
 
+
+
          //Check overlapping appointments
-        const appointmentCount = await client.query(`
-                SELECT appointment_time, booking_duration_minutes FROM reservations
-                    WHERE appointment_date = $1
-                    AND status != 'cancelled'
-            `, [appointmentDate])
+        const existingReservations = await getExistingReservations(appointmentDate, client)
 
-        const existingReservations = reservationTimeDbRowsSchema.parse(
-                appointmentCount.rows
-            )
 
-        const reservationTimes: {
-            startTime: number
-            endTime: number
-        }[] = []
+        const checkAppointmentCapacityResults = checkAppointmentCapacity(
+            existingReservations, 
+            duration_minutes,
+            appointmentTime
+        )
 
-        for (const reservation of existingReservations) {
-            const [hours = 0,minutes = 0] = reservation.appointment_time.split(':').map(Number)
-            const startTime = hours * 60 + minutes
-            const endTime = startTime + reservation.booking_duration_minutes
-
-            reservationTimes.push({startTime, endTime})
-        }
-
-        const newReservationStart = hours * 60 + min
-        const newReservationEnd = newReservationStart + duration_minutes
-
-        for(let minute = newReservationStart; minute < newReservationEnd; minute++) {
-            let activeCount = 0
-            for (const reservation of reservationTimes) {
-                if (reservation.startTime <= minute && minute < reservation.endTime)
-                    activeCount += 1
-            }
-
-            if (activeCount >= MAX_SIMULTANEOUS_APPOINTMENTS) {
+            if (!checkAppointmentCapacityResults.valid) {
                 await client.query('ROLLBACK')
-                res.status(409).json({message: 'There are no more appointments available for this time frame'})
+                res.status(409).json({message: checkAppointmentCapacityResults.message})
                 return
             }
-        }
+        
 
 
         const customerResult = await client.query(`

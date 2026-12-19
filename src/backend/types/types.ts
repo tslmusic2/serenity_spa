@@ -54,3 +54,10 @@ export type AvailabilityValidationResponse =
     valid: false
     message: string
 }
+
+
+
+//======================================
+export type AppointmentTimeNumbers = [
+    hours: number, min: number
+]
