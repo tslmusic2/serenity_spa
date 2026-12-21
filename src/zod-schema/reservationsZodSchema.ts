@@ -67,6 +67,7 @@ export const customerInfoRowSchema = z.object({
 export type CustomerInfoRow = z.infer<typeof customerInfoRowSchema>
 
 
+
 export const newReservationDbRow = z.object({
     id: z.int32().positive(),
     customer_id: z.int32().positive(),
@@ -98,9 +99,24 @@ export type ReservationTimeDbRows = z.infer<typeof reservationTimeDbRowsSchema>
 //--------- GET availability Schema ------------
 
 export const getReservationReqParams = z.strictObject({
-    packageId: z.int32().positive(),
+    packageId: z.string()
+        .regex(/^\d+$/, 'Invalid package ID')
+        .transform(Number)
+        .pipe(z.int32().positive()),
     date: z.iso.date()
 })
+
+export type GetReservationParams = z.infer<typeof getReservationReqParams>
+
+/*export const reservationAvailabilityResponse = getReservationReqParams.pick({
+    packageId: true,
+    date: true,
+    }).extend({
+     availableTimes: z.array(z.iso.time()) 
+    })
+
+export type ReservationAvailabilityResponse = z.infer<typeof reservationAvailabilityResponse>*/
+
 
 export const packageAvailabilityDbRowSchema = newReservationDbRow.pick({
     appointment_date: true,
@@ -108,7 +124,10 @@ export const packageAvailabilityDbRowSchema = newReservationDbRow.pick({
     booking_duration_minutes: true,
     })
     .extend({
-        max_daily_bookings: true
+        max_daily_bookings: 
+            z.int32()
+            .positive()
+            .nullable()
     })
 
 export type PackageAvailability = z.infer<typeof packageAvailabilityDbRowSchema>
@@ -116,3 +135,49 @@ export type PackageAvailability = z.infer<typeof packageAvailabilityDbRowSchema>
 export const getPackageAvailabilityDbRowSchema = z.array(packageAvailabilityDbRowSchema)
 
 export type getPackageAvailabilityDbRow = z.infer<typeof getPackageAvailabilityDbRowSchema>
+
+
+
+
+export const getReservationsQuerySchema = z.strictObject({
+    startDate: z.iso.date(),
+    endDate: z.iso.date()
+})
+.refine(data => data.endDate > data.startDate, {
+    message: 'End date must be after start date',
+    path: ['endDate']
+})
+
+export type GetReservationsQuery = z.infer<
+    typeof getReservationsQuerySchema
+>
+
+
+export const adminReservationRowSchema = z.array(
+    z.object({
+        id: z.int32().positive(),
+        appointment_date: postReservationSchema.shape.appointmentDate,
+        appointment_time: postReservationSchema.shape.appointmentTime,
+        package_id: postReservationSchema.shape.packageId,
+        booking_duration_minutes: z.int32().positive(),
+        customer_id: z.int32().positive(),
+        full_name: postReservationSchema.shape.fullName,
+        email: postReservationSchema.shape.email,
+        phone: postReservationSchema.shape.phone,
+        status: z.enum([
+            'pending',
+            'confirmed',
+            'completed',
+            'cancelled'
+        ]),
+    })
+)
+
+export type AdminReservationRow = z.infer<typeof adminReservationRowSchema>
+
+export const businessDateTimeDbRowSchema = z.object({
+    business_date: z.iso.date(),
+    business_time: z.iso.time({ precision: -1 })
+})
+
+export type BusinessDateTimeDbRow = z.infer<typeof businessDateTimeDbRowSchema>

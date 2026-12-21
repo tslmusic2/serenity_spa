@@ -1,5 +1,5 @@
 import type { AdminPackageRow, PackageRow } from "../../zod-schema/packagesZodSchema.ts"
-import type { NewReservationRow } from "../../zod-schema/reservationsZodSchema.ts"
+import type { AdminReservationRow, NewReservationRow } from "../../zod-schema/reservationsZodSchema.ts"
 import type { ZodError } from 'zod'
 
 import 'express-session'
@@ -56,8 +56,18 @@ export type AvailabilityValidationResponse =
 }
 
 
+export type GetAdminReservationsResponse = {
+    packages: AdminReservationRow[]
+}
+
 
 //======================================
 export type AppointmentTimeNumbers = [
     hours: number, min: number
 ]
+
+export type ReservationAvailabilityResponse = {
+    packageId: number,
+    date: string,
+    availableTimes: string[]
+}

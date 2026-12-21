@@ -1,5 +1,5 @@
 import type { PoolClient, Pool } from 'pg'
-import { reservationCountDbRowSchema, reservationTimeDbRowsSchema, type ReservationTimeDbRows } from "../../zod-schema/reservationsZodSchema.ts"
+import { futureAppointmentDbRowSchema, reservationCountDbRowSchema, reservationTimeDbRowsSchema, type ReservationTimeDbRows } from "../../zod-schema/reservationsZodSchema.ts"
 import { CLOSING_HOUR, LATEST_START_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../config/businessConfig.ts"
 import type { AvailabilityValidationResponse } from "../types/types.ts"
 
@@ -40,6 +40,34 @@ export function appointmentEndsBeforeClose(
     return {valid: true}
 }
 
+//==========================================================================
+
+
+
+//checks date is in the future
+export async function isDateInFuture(
+    db: Pool | PoolClient,
+    appointmentDate: string,
+    appointmentTime: string
+): Promise<AvailabilityValidationResponse> {
+    const futureResult = await db.query(`
+        SELECT 
+        ($1::date + $2::time) >
+        (clock_timestamp()AT TIME ZONE 'America/Costa_Rica') AS is_future;
+        `, [appointmentDate, appointmentTime])
+
+    const { is_future } = futureAppointmentDbRowSchema.parse(futureResult.rows[0])
+
+    if (!is_future) {
+        return{valid: false, message: 'Appointments can only be booked for future timeframes in Costa Rica time'}
+    }
+
+    return {valid: true}
+}
+
+
+
+
 
 
 
@@ -79,7 +107,7 @@ export async function checkDailyBookingLimit(
 
 
 //========================================================================
-    //Check overlapping appointments
+    
 
 export async function getExistingReservations(
     appointmentDate:string, 
@@ -100,7 +128,7 @@ export async function getExistingReservations(
 }
 
 
-
+//Check overlapping appointments
 
 export function checkAppointmentCapacity(
     existingReservations: ReservationTimeDbRows, 
