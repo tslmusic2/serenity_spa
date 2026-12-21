@@ -12,7 +12,7 @@ import { appointmentDuringOpenHours, appointmentEndsBeforeClose, checkDailyBooki
 
 
 
-//*****See businessConfig.ts for BOLD const if needed to update ******/
+//*****See businessConfig.ts for BOLD const variables if needed to update ******/
 
 
 export async function postNewReservation(

@@ -3,6 +3,8 @@ import { postNewReservation } from '../handlers/reservations/postNewReservation.
 import { requireAuth } from '../middleware/requireAuth.ts'
 import { requireAdmin } from '../middleware/requireAdmin.ts'
 import { getReservationAvailability } from '../handlers/reservations/getAvailability.ts'
+import { getReservations } from '../handlers/reservations/getReservations.ts'
+import { getReservationById } from '../handlers/reservations/getReservationById.ts'
 
 
 export const reservationsRouter = express.Router()
@@ -20,8 +22,7 @@ reservationsRouter.get('/availability', getReservationAvailability)  //user can 
 //EMPLOYEE ROUTES
 reservationsRouter.use(requireAuth)
 
-//reservationsRouter.get('/', getReservations)  //admin can get all reservations
+reservationsRouter.get('/', getReservations)  //employee can get all or sorted reservations
+reservationsRouter.get('/:id', getReservationById) //employee can get a single reservation
 
-
-//reservationsRouter.get('/:id') //admin can get a single reservation
-//reservationsRouter.patch('/:id') //admin can change a reservation  ALSO cancel
+//reservationsRouter.patch('/:id', updateReservation) //employee can change a reservation  ALSO cancel

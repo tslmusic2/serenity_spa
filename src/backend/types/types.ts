@@ -46,6 +46,11 @@ export type NewReservationResponse = {
     reservation: NewReservationRow
 }
 
+export type UpdateReservationResponse = {
+    message: string
+    reservation: AdminReservationRow
+}
+
 export type AvailabilityValidationResponse = 
 {
     valid: true
@@ -57,7 +62,10 @@ export type AvailabilityValidationResponse =
 
 
 export type GetAdminReservationsResponse = {
-    packages: AdminReservationRow[]
+    reservations: AdminReservationRow[]
+}
+export type GetAdminReservationResponse = {
+    reservation: AdminReservationRow
 }
 
 

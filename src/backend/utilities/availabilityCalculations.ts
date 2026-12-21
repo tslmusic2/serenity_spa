@@ -74,10 +74,11 @@ export async function isDateInFuture(
 //=======================================================================================
 //counting this package’s non-cancelled reservations on the requested date and comparing that count with max_daily_bookings
 export async function checkDailyBookingLimit(
-    appointmentDate:string, 
-    packageId:number,
-    maxDailyBookings:number | null,
-    db: Pool | PoolClient
+    appointmentDate: string,
+    packageId: number,
+    maxDailyBookings: number | null,
+    db: Pool | PoolClient,
+    excludeReservationId?: number
 ): Promise<AvailabilityValidationResponse> {
 
     if (maxDailyBookings === null) {
@@ -85,21 +86,29 @@ export async function checkDailyBookingLimit(
     }
 
     const reservationCount = await db.query(`
-            SELECT COUNT(*)::int AS reservation_count
-            FROM reservations
-            WHERE appointment_date = $1
-            AND package_id = $2
-            AND status != 'cancelled';
-        `, [appointmentDate, packageId])
+        SELECT COUNT(*)::int AS reservation_count
+        FROM reservations
+        WHERE appointment_date = $1
+        AND package_id = $2
+        AND status != 'cancelled'
+        AND ($3::int IS NULL OR id != $3::int);
+    `, [
+        appointmentDate,
+        packageId,
+        excludeReservationId ?? null
+    ])
 
-    const { reservation_count } = reservationCountDbRowSchema.parse(reservationCount.rows[0])
-
+    const { reservation_count } = 
+        reservationCountDbRowSchema.parse(reservationCount.rows[0])
 
     if (reservation_count >= maxDailyBookings) {
-        return {valid: false, message: 'There are no more appointments available on the requested date for your requested package'}
+        return {
+            valid: false,
+            message: 'The daily booking limit has been reached'
+        }
     }
 
-    return {valid: true}
+    return { valid: true }
 }
     //===============================================================
 
@@ -110,21 +119,23 @@ export async function checkDailyBookingLimit(
     
 
 export async function getExistingReservations(
-    appointmentDate:string, 
-    db: Pool | PoolClient
+    appointmentDate: string,
+    db: Pool | PoolClient,
+    excludeReservationId?: number
 ): Promise<ReservationTimeDbRows> {
 
-    const appointmentCount = await db.query(`
-            SELECT appointment_time, booking_duration_minutes FROM reservations
-                WHERE appointment_date = $1
-                AND status != 'cancelled'
-        `, [appointmentDate])
+    const result = await db.query(`
+        SELECT appointment_time, booking_duration_minutes
+        FROM reservations
+        WHERE appointment_date = $1
+        AND status != 'cancelled'
+        AND ($2::int IS NULL OR id != $2::int);
+    `, [
+        appointmentDate,
+        excludeReservationId ?? null
+    ])
 
-    const existingReservations = reservationTimeDbRowsSchema.parse(
-            appointmentCount.rows
-        )
-
-    return existingReservations
+    return reservationTimeDbRowsSchema.parse(result.rows)
 }
 
 

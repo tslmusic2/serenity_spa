@@ -1,63 +1,66 @@
 import type { Request, Response } from "express";
-import { adminReservationRowSchema, getReservationsQuerySchema, type AdminReservationRow } from "../../../zod-schema/reservationsZodSchema.ts";
+import { adminReservationRowsSchema, getReservationsQuerySchema} from "../../../zod-schema/reservationsZodSchema.ts";
 import { pool } from "../../data/database.ts";
-import type { IssuesErrorResponse, MessageResponse } from "../../types/types.ts";
+import type { GetAdminReservationsResponse, IssuesErrorResponse} from "../../types/types.ts";
 
 
 export async function getReservations(
     req: Request, 
-    res: Response<AdminReservationRow | IssuesErrorResponse>
+    res: Response<GetAdminReservationsResponse | IssuesErrorResponse>
 ): Promise<void> {
-//  This will get all reservations.  its filtered by month, week or day
-//   /?startDate=2026-12-01&endDate=2027-01-01
+//  This will get all reservations.  its filtered by month, week or day and status
+//   /?startDate=2026-12-01&endDate=2027-01-01&status=all
 
     const reqQueryResult = getReservationsQuerySchema.safeParse(req.query)
 
     if (!reqQueryResult.success) {
         res.status(400).json({
             message: 'Invalid query parameters', 
-            issues: reqQueryResult.issues
+            issues: reqQueryResult.error.issues
         })
         return
     }
 
 
-    const { startDate, endDate} = reqQueryResult.data
+    const { startDate, endDate, status} = reqQueryResult.data
+
+    const values = [startDate, endDate]
+
+    let whereStatement = `WHERE R.appointment_date >= $1::date
+        AND R.appointment_date < $2::date`
+    
+    if (status === 'active') {
+        whereStatement += ` AND R.status IN ('pending', 'confirmed')`
+    } else if (status !== 'all') {
+        whereStatement += ` AND R.status = $3`
+        values.push(status)
+    }
 
 
     const reservationRows = await pool.query(`
         SELECT 
-            id,
+            R.id,
             to_char(R.appointment_date, 'YYYY-MM-DD') AS appointment_date,
-            to_char(R.appointment_time, 'HH:MM) AS appointment_time
-            package_id,
-            booking_duration_minutes,
-            customer_id,
-            full_name,
-            email,
-            phone,
-            R.status
+            to_char(R.appointment_date + R.appointment_time, 'HH24:MI') AS appointment_time,
+            R.package_id,
+            R.booking_duration_minutes,
+            R.customer_id,
+            C.full_name,
+            C.email,
+            C.phone,
+            R.status,
+            R.booking_price,
+            P.package_name
         FROM reservations R
         JOIN customers C ON R.customer_id = C.id
-        WHERE R.appointment_date >= $1::date
-        AND R.appointment_date < $2::date
-        AND status NOT IN ('cancelled' | 'completed')
-    `, [startDate, endDate])
+        JOIN packages P ON R.package_id = P.id
+        ${whereStatement}
+        ORDER BY R.appointment_date, R.appointment_time, R.id;
+    `, values)
 
-    const adminReservationRows = adminReservationRowSchema.parse(reservationRows.rows)
+    const adminReservationRows = adminReservationRowsSchema.parse(reservationRows.rows)
 
-    res.status(200).json(adminReservationRows)
+    res.status(200).json({reservations: adminReservationRows})
     return 
 
 }
-
-/*  AdminReservationRow   
-        id: z.int32().positive(),
-        appointment_date: postReservationSchema.shape.appointmentDate,
-        appointment_time: postReservationSchema.shape.appointmentTime,
-        package_id: postReservationSchema.shape.packageId,
-        booking_duration_min: z.int32().positive(),
-        customer_id: z.int32().positive(),
-        full_name: postReservationSchema.shape.fullName,
-        email: postReservationSchema.shape.email,
-        phone:*/
