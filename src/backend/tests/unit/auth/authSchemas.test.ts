@@ -1,297 +1,391 @@
-import { test, describe, beforeEach } from 'node:test'
-import assert from 'node:assert/strict'
-import { authenticatedUserSchema, loginDbUserRowSchema, loginUserSchema, userRegisterSchema } from '../../../../zod-schema/authZodSchema.ts'
+import { test, describe, beforeEach, expect } from '@jest/globals'
+import {
+    authenticatedUserSchema,
+    loginDbUserRowSchema,
+    loginUserSchema,
+    userRegisterSchema
+} from '../../../../zod-schema/authZodSchema.ts'
 import { ZodError } from 'zod'
 
 
+// Helper for validating Zod field errors
 
-test('loginUserSchema accepts valid data and normalizes email', () => {
-
-    // Arrange
-    const loginData = {
-        email: '  Admin@Example.COM  ',
-        password: 'ExamplePassword123!'
-    }
-
-    // Act
-    const result = loginUserSchema.safeParse(loginData)
-
-    // Assert
-    assert.ok(result.success)
-
-    assert.equal(result.data.email, 'admin@example.com')
-
-    assert.equal(result.data.password, loginData.password)
-})
+function expectFieldError(result: unknown, field: string): void {
+    expect(result).toMatchObject({
+        success: false,
+        error: {
+            issues: expect.arrayContaining([
+                expect.objectContaining({
+                    path: [field]
+                })
+            ])
+        }
+    })
+}
 
 
-test('loginUserSchema rejects an invalid email', () => {
-    const loginData = {
-        email: 'invalid-email',
-        password: 'ExamplePassword123!'
-    }
+// ==================== LOGIN SCHEMA ====================
 
-    const result = loginUserSchema.safeParse(loginData)
+describe('loginUserSchema', () => {
 
+    test('Accepts valid data and normalizes email', () => {
 
-    assert.ok(!result.success)
-    assert.ok(result.error.issues.some(issue => issue.path[0] === 'email'))
-})
-
-
-test('loginUserSchema rejects request with a missing password', () => {
-    const loginData = {
-        email: 'admin@example.com'
-    }
-
-    const result = loginUserSchema.safeParse(loginData)
-    assert.ok(!result.success)
-
-    assert.ok(result.error.issues.some(issue => issue.path[0] === 'password'))
-})
-
-
-
-const invalidPasswordTypes = [
-    { name: 'number', value: 123456 },
-    { name: 'boolean', value: true },
-    { name: 'null', value: null },
-    { name: 'array', value: ['password'] },
-    { name: 'object', value: { password: 'example' } }
-]
-
-for (const { name, value } of invalidPasswordTypes) {
-
-    test(`loginUserSchema rejects a password of type ${name}`, () => {
+        // Arrange
         const loginData = {
-            email: 'admin@example.com',
-            password: value
+            email: '  Admin@Example.COM  ',
+            password: 'ExamplePassword123!'
+        }
+
+        // Act
+        const result = loginUserSchema.safeParse(loginData)
+
+        // Assert
+        expect(result).toMatchObject({
+            success: true,
+            data: {
+                email: 'admin@example.com',
+                password: loginData.password
+            }
+        })
+    })
+
+
+    test('Rejects an invalid email', () => {
+
+        const loginData = {
+            email: 'invalid-email',
+            password: 'ExamplePassword123!'
         }
 
         const result = loginUserSchema.safeParse(loginData)
 
-        assert.ok(!result.success)
-
-        assert.ok(
-            result.error.issues.some(issue => issue.path[0] === 'password')
-        )
+        expectFieldError(result, 'email')
     })
-}
 
 
-const emails = [
-    {name: 'number', value: 12345},
-    {name: 'boolean', value: true},
-    {name: 'null', value: null},
-    {name: 'array', value: ['admin@example.com']},
-    {name: 'string', value: ''}
-]
-
-for (const {name, value} of emails) {
-
-    test(`loginUserSchema rejects an email of type ${name}`, () => {
+    test('Rejects a request with a missing password', () => {
 
         const loginData = {
-            email: value,
-            password: 'Testpassword1!'
-        }
-
-
-        const result = loginUserSchema.safeParse(loginData)
-
-        assert.ok(!result.success)
-
-        assert.ok(result.error.issues.some(issue => issue.path[0] === 'email'))
-    })
-}
-
-
-const passwordLengths = [
-    {length: 7, value: 'a'.repeat(7), expected: false},
-    {length: 8, value: 'a'.repeat(8), expected: true},
-    {length: 100, value: 'a'.repeat(100), expected: true},
-    {length: 101, value: 'a'.repeat(101), expected: false}
-]
-
-for (const {length, value, expected} of passwordLengths) {
-    test(`loginUserSchema ${expected ? 'accepts' : 'rejects'} a ${length} character password`, () => {
-
-        const loginData = {
-            email: 'testemail@email.com',
-            password: value
+            email: 'admin@example.com'
         }
 
         const result = loginUserSchema.safeParse(loginData)
 
-        assert.equal(result.success, expected)
-
+        expectFieldError(result, 'password')
     })
-}
 
 
+    // Invalid password data types
 
-//=========== userRegisterSchema =========================
+    const invalidPasswordTypes = [
+        { name: 'number', value: 123456 },
+        { name: 'boolean', value: true },
+        { name: 'null', value: null },
+        { name: 'array', value: ['password'] },
+        { name: 'object', value: { password: 'example' } }
+    ]
 
-test('userRegisterSchema accepts valid employee registration data', () => {
-    const registrationData = {
-        email: '  Employee@Example.COM  ',
-        password: 'ExamplePassword123!',
-        role: 'employee'
-    }
+    test.each(invalidPasswordTypes)(
+        'Rejects a password of type $name',
+        ({ value }) => {
 
-    const result = userRegisterSchema.safeParse(registrationData)
+            const loginData = {
+                email: 'admin@example.com',
+                password: value
+            }
 
-    assert.ok(result.success)
+            const result = loginUserSchema.safeParse(loginData)
 
-    assert.deepEqual(result.data, {
-        email: 'employee@example.com',
-        password: 'ExamplePassword123!',
-        role: 'employee'
-    })
-})
-
-
-const invalidRoles = [
-    {name: 'customer', value: 'customer'},
-    {name: 'manager', value: 'manager'},
-    {name: 'Admin', value: 'Admin'},
-    {name: 'empty string', value: ''},
-    {name: 'number', value: 123},
-    {name: 'null', value: null}
-]
-
-for (const {name, value} of invalidRoles) {
-    test(`userRegisterSchema rejects ${name} for role`, () => {
-        
-        const registrationData = {
-            email: 'testemail@email.com',
-            password: 'Testpassword123!',
-            role: value
+            expectFieldError(result, 'password')
         }
-
-        const result = userRegisterSchema.safeParse(registrationData)
-
-        assert.ok(!result.success)
-        assert.ok(result.error.issues.some(issue => issue.path[0] === 'role'))
-    })
-}
+    )
 
 
-const passwordBoundaries = [
-    {name: '7 character', value: 'Abcd12!', expected: false},
-    {name: '8 character', value: 'Abcd123!', expected: true},
-    {name: '100 character', value: 'Abcd123!'+ 'a'.repeat(92), expected: true},
-    {name: '101 character', value: 'Abcd123!'+ 'a'.repeat(93), expected: false},
-    {name: 'unsupported emoji', value: 'Abcd123!😀', expected: false},
-    {name: 'standard', value: 'TestPassword123!', expected: true},
-    {name: 'empty ', value: '', expected: false},
-    {name: 'incorrect data type', value: 1234567890, expected: false}
-]
+    // Invalid email data types
 
-for (const {name, value, expected} of passwordBoundaries) {
-    test(`userRegisterSchema ${expected ? 'accepts' : 'rejects'} a ${name} password`, () => {
+    const invalidEmails = [
+        { name: 'number', value: 12345 },
+        { name: 'boolean', value: true },
+        { name: 'null', value: null },
+        { name: 'array', value: ['admin@example.com'] },
+        { name: 'empty string', value: '' }
+    ]
 
-        const registrationData = {
-            email: 'testemail@email.com',
-            password: value,
-            role: 'admin'
+    test.each(invalidEmails)(
+        'Rejects an email of type $name',
+        ({ value }) => {
+
+            const loginData = {
+                email: value,
+                password: 'Testpassword1!'
+            }
+
+            const result = loginUserSchema.safeParse(loginData)
+
+            expectFieldError(result, 'email')
         }
+    )
 
-        const result = userRegisterSchema.safeParse(registrationData)
 
+    // Password length boundaries
 
-        assert.equal(result.success, expected)
+    const passwordLengths = [
+        { length: 7, value: 'a'.repeat(7), expected: false },
+        { length: 8, value: 'a'.repeat(8), expected: true },
+        { length: 100, value: 'a'.repeat(100), expected: true },
+        { length: 101, value: 'a'.repeat(101), expected: false }
+    ]
 
-        if (!result.success) {
-            assert.ok(result.error.issues.some(issues => issues.path[0] === 'password'))
+    test.each(passwordLengths)(
+        'Returns $expected for a $length character password',
+        ({ value, expected }) => {
+
+            const loginData = {
+                email: 'testemail@email.com',
+                password: value
+            }
+
+            const result = loginUserSchema.safeParse(loginData)
+
+            expect(result.success).toBe(expected)
         }
-    })
-}
-
-
-test('userRegisterSchema rejects an unexpected property', () => {
-    const registrationData = {
-        email: 'testemail@email.com',
-        password: 'TestPassword123!',
-        role: 'employee',
-        id: 25
-    }
-
-    const result = userRegisterSchema.safeParse(registrationData)
-
-    assert.ok(!result.success)
-    assert.ok(
-        result.error.issues.some(issue =>
-            issue.code === 'unrecognized_keys' &&
-            issue.keys.includes('id')
-        )
     )
 })
 
 
-//====================assert.throw() tests =============================
+// ================= REGISTRATION SCHEMA =================
 
-test('loginDbUserRowSchema throws when the user ID is negative', () => {
+describe('userRegisterSchema', () => {
 
-    const databaseRow = {
-        id: -1,
-        password_hash: 'example-password-hash'
-    }
+    test('Accepts valid employee registration data', () => {
 
-    assert.throws(
-        () => loginDbUserRowSchema.parse(databaseRow), ZodError)
-})
-
-test('loginDbUserRowSchema throws error when password_hash is missing', () =>{
-    const databaseRow = {
-        id: 5
-    }
-
-    assert.throws(() => loginDbUserRowSchema.parse(databaseRow), ZodError)
-})
-
-test('loginDbUserRowSchema doesnt throw error with a valid id and password', () => {
-    const databaseRow = {
-        id: 5,
-        password_hash: 'example-password-hash'
-    }
-
-    const result = loginDbUserRowSchema.parse(databaseRow)
-    assert.deepEqual(result, databaseRow)
-})
-
-
-
-//====================authenticatedUserSchema Tests====================
-
-const usersArray= [
-    { id: 5, role: 'admin', expected: true},	//Valid
-    { id: 5, role: 'employee', expected: true },	//Valid
-    { id: 5, role: 'customer', expected: false },	//Throws ZodError
-    { id: 0, role: 'admin', expected: false }	//Throws ZodError
-]
-
-for (const {id, role, expected} of usersArray) {
-    test(`authenticatedUserSchema ${expected ? 'accepts' : 'rejects'} user`, () => {
-        const userData = {
-            id: id,
-            role: role
+        const registrationData = {
+            email: '  Employee@Example.COM  ',
+            password: 'ExamplePassword123!',
+            role: 'employee'
         }
 
-        if (expected) {
-            const result = authenticatedUserSchema.safeParse(userData)
+        const result = userRegisterSchema.safeParse(
+            registrationData
+        )
 
-            assert.deepEqual(result.success, expected)
-        }
-        if (!expected) {
-            assert.throws(() => authenticatedUserSchema.parse(userData), ZodError)
-        } 
+        expect(result).toEqual({
+            success: true,
+            data: {
+                email: 'employee@example.com',
+                password: 'ExamplePassword123!',
+                role: 'employee'
+            }
+        })
     })
-}
 
 
+    // Invalid user roles
 
-//=========================lifecycle hook testing========================
+    const invalidRoles = [
+        { name: 'customer', value: 'customer' },
+        { name: 'manager', value: 'manager' },
+        { name: 'Admin', value: 'Admin' },
+        { name: 'empty string', value: '' },
+        { name: 'number', value: 123 },
+        { name: 'null', value: null }
+    ]
+
+    test.each(invalidRoles)(
+        'Rejects $name for role',
+        ({ value }) => {
+
+            const registrationData = {
+                email: 'testemail@email.com',
+                password: 'Testpassword123!',
+                role: value
+            }
+
+            const result = userRegisterSchema.safeParse(
+                registrationData
+            )
+
+            expectFieldError(result, 'role')
+        }
+    )
+
+
+    // Password boundaries and supported characters
+
+    const passwordBoundaries = [
+        {
+            name: '7 character',
+            value: 'Abcd12!',
+            expected: false
+        },
+        {
+            name: '8 character',
+            value: 'Abcd123!',
+            expected: true
+        },
+        {
+            name: '100 character',
+            value: 'Abcd123!' + 'a'.repeat(92),
+            expected: true
+        },
+        {
+            name: '101 character',
+            value: 'Abcd123!' + 'a'.repeat(93),
+            expected: false
+        },
+        {
+            name: 'unsupported emoji',
+            value: 'Abcd123!😀',
+            expected: false
+        },
+        {
+            name: 'standard',
+            value: 'TestPassword123!',
+            expected: true
+        },
+        {
+            name: 'empty',
+            value: '',
+            expected: false
+        },
+        {
+            name: 'incorrect data type',
+            value: 1234567890,
+            expected: false
+        }
+    ]
+
+    test.each(passwordBoundaries)(
+        'Returns $expected for a $name password',
+        ({ value, expected }) => {
+
+            const registrationData = {
+                email: 'testemail@email.com',
+                password: value,
+                role: 'admin'
+            }
+
+            const result = userRegisterSchema.safeParse(
+                registrationData
+            )
+
+            expect(result.success).toBe(expected)
+
+            if (!expected) {
+                expectFieldError(result, 'password')
+            }
+        }
+    )
+
+
+    test('Rejects an unexpected property', () => {
+
+        const registrationData = {
+            email: 'testemail@email.com',
+            password: 'TestPassword123!',
+            role: 'employee',
+            id: 25
+        }
+
+        const result = userRegisterSchema.safeParse(
+            registrationData
+        )
+
+        expect(result).toMatchObject({
+            success: false,
+            error: {
+                issues: expect.arrayContaining([
+                    expect.objectContaining({
+                        code: 'unrecognized_keys',
+                        keys: expect.arrayContaining(['id'])
+                    })
+                ])
+            }
+        })
+    })
+})
+
+
+// ================= DATABASE USER SCHEMA =================
+
+describe('loginDbUserRowSchema', () => {
+
+    test('Throws when the user ID is negative', () => {
+
+        const databaseRow = {
+            id: -1,
+            password_hash: 'example-password-hash'
+        }
+
+        expect(() => {
+            loginDbUserRowSchema.parse(databaseRow)
+        }).toThrow(ZodError)
+    })
+
+
+    test('Throws when password_hash is missing', () => {
+
+        const databaseRow = {
+            id: 5
+        }
+
+        expect(() => {
+            loginDbUserRowSchema.parse(databaseRow)
+        }).toThrow(ZodError)
+    })
+
+
+    test('Accepts a valid ID and password hash', () => {
+
+        const databaseRow = {
+            id: 5,
+            password_hash: 'example-password-hash'
+        }
+
+        const result = loginDbUserRowSchema.parse(databaseRow)
+
+        expect(result).toEqual(databaseRow)
+    })
+})
+
+
+// ================ AUTHENTICATED USER SCHEMA ================
+
+describe('authenticatedUserSchema', () => {
+
+    const usersArray = [
+        { id: 5, role: 'admin', expected: true },
+        { id: 5, role: 'employee', expected: true },
+        { id: 5, role: 'customer', expected: false },
+        { id: 0, role: 'admin', expected: false }
+    ]
+
+    test.each(usersArray)(
+        'Returns $expected for user ID $id with role $role',
+        ({ id, role, expected }) => {
+
+            const userData = {
+                id,
+                role
+            }
+
+            if (expected) {
+                const result = authenticatedUserSchema.safeParse(
+                    userData
+                )
+
+                expect(result.success).toBe(true)
+            } else {
+                expect(() => {
+                    authenticatedUserSchema.parse(userData)
+                }).toThrow(ZodError)
+            }
+        }
+    )
+})
+
+
+// ==================== LIFECYCLE HOOKS ====================
 
 describe('User registration validation', () => {
 
@@ -309,36 +403,37 @@ describe('User registration validation', () => {
         }
     })
 
+
     test('Accepts valid administrator registration', () => {
 
         registrationData.role = 'admin'
 
         const result = userRegisterSchema.parse(registrationData)
 
-        assert.equal(result.role, 'admin')
+        expect(result.role).toBe('admin')
     })
+
 
     test('Rejects registration with an invalid email', () => {
 
         registrationData.email = 'invalid-email'
 
-        const result = userRegisterSchema.safeParse(registrationData)
-
-        assert.ok(!result.success)
-
-        assert.ok(
-            result.error.issues.some(issue => issue.path[0] === 'email')
+        const result = userRegisterSchema.safeParse(
+            registrationData
         )
+
+        expectFieldError(result, 'email')
     })
 
+
     test('Rejects registration with an empty password', () => {
+
         registrationData.password = ''
 
-        const result = userRegisterSchema.safeParse(registrationData)
-
-        assert.ok(!result.success)
-        assert.ok(
-            result.error.issues.some(issue => issue.path[0] === 'password')
+        const result = userRegisterSchema.safeParse(
+            registrationData
         )
+
+        expectFieldError(result, 'password')
     })
 })
