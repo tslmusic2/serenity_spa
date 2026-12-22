@@ -32,6 +32,16 @@ img {
     font-family: var(--font1);
 }
 
+.hero-h1 {
+    font-family: var(--font1);
+    font-weight: 400;
+    font-size: 2.25;
+}
+
+.hero-text {
+    font-family: var(--font1);
+}
+
 .philosophy-text-header {
     font-size: 2rem;
     font-weight: 400;
@@ -89,6 +99,31 @@ img {
     font-size: 1.25rem;
 }
 
+.hero-link, 
+.package-info-link {
+    cursor: pointer;
+    background-image: url("../images/nav-background-topleft-flower.webp");
+    background-position: left;
+    background-size: cover;
+    padding: 0;
+    border-radius: 5px;
+}
+
+.hero-link {
+    padding: .75em 2em;
+    font-family: var(--font1);
+    font-weight: 500;
+    text-shadow: 0 5px 5px rgb(0 0 0 / 90%);
+}
+
+
+.hero-link:hover,
+.hero-link:focus ,
+.package-info-link:hover,
+.package-info-link:focus {
+    text-decoration: none;
+    font-size: 1.01rem;
+}
 
 /*----Nav Bar----*/
 .nav-container {
@@ -97,7 +132,7 @@ img {
     left: 0;
     width: 100%;
     z-index: 1000;
-    height: 10em; /* choose the height your nav needs */
+    height: 9em; /* choose the height your nav needs */
     background-image: url("../images/nav-background-topleft-flower.webp");
     background-position: center;
     background-size: cover;
@@ -126,17 +161,32 @@ img {
 
 /*========LAYOUT=================*/
 
-/*---- Philosophy --------*/
-.philosophy-container {
-    background-image: url(../images/philosophy-background.webp);
+.customer-container {
+    background-image: url(../images/reviews-background.webp);
     background-position: center;
     background-size: cover;
-    display: flex;
+}
+
+
+
+/*---- Philosophy --------*/
+.philosophy-container {
+    background-image: url(../images/philosophy-back-2.webp);
+    background-position: right;
+    background-size: cover;
     margin: 3em;
     padding: 3em;
     box-shadow: 
         0 4px 16px rgba(0, 0, 0, 0.22),
         0 14px 28px rgba(0, 0, 0, 0.32);
+}
+
+.philosophy-text-div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 10em;
 }
 
 
@@ -214,27 +264,20 @@ img {
     margin-bottom: .2;
     font-style: italic;
 }
+
+
+
 .package-info-link {
     grid-area: link;
     display: inline-flex;
     justify-content: center;
     align-items: center;    
     text-align: center; 
-    color: var(--main-text-white);
-    cursor: pointer;
-    background-image: url("../images/nav-background-topleft-flower.webp");
-    background-position: left;
-    background-size: cover;
     margin-bottom: .25em;
-    padding: 0;
-    border-radius: 5px;
+    
 }
 
-.package-info-link:hover,
-.package-info-link:focus {
-    text-decoration: none;
-    font-size: 1rem;
-}
+
 
 
 
@@ -437,6 +480,15 @@ label {
    body {
     padding-top: 12em;
    }
+
+   .philosophy-container {
+        display: flex;
+   }
+
+   .philosophy-text-div {
+        margin-left: 3em;
+    }
+
     .packages-container-grid {
         display: grid;
         gap: 2em;
