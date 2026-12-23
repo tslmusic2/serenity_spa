@@ -1,10 +1,14 @@
-import { describe, test, expect, beforeEach } from '@jest/globals'
+import { jest, describe, test, expect, beforeEach } from '@jest/globals'
 import { 
     appointmentEndsBeforeClose, 
     appointmentDuringOpenHours,
-    checkAppointmentCapacity 
+    checkAppointmentCapacity,
+    checkDailyBookingLimit 
 } from '../../../utilities/availabilityCalculations.ts'
 import type { ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
+import type { AvailabilityDb } from '../../../types/types.ts'
+
+
 
 
 describe('appointmentEndsBeforeClose', () => {
@@ -163,4 +167,108 @@ describe('checkAppointmentCapacity', () => {
 })
 
 
-//------------------------------------------------
+
+
+//==================  checkDailyBookingLimit()  ==================================
+
+describe('checkDailyBookingLimit', () => {
+
+    test('Accepts a reservation when the daily limit has not been reached', async () => {
+
+        // Arrange
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockResolvedValue({
+            rows: [{ reservation_count: 2 }]
+        })
+
+        const db: AvailabilityDb = { query }
+
+
+        // Act
+        const result = await checkDailyBookingLimit(
+            '2027-01-15',
+            3,
+            5,
+            db
+        )
+
+
+        // Assert
+        expect(result.valid).toBe(true)
+
+        expect(query).toHaveBeenCalledTimes(1)
+
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('COUNT(*)'),
+            ['2027-01-15', 3, null]
+        )
+    })
+
+
+    test('Rejects a reservation when the daily limit has been reached', async () => {
+
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockResolvedValue({ rows: [{reservation_count: 5}] })
+
+        const db: AvailabilityDb = { query }
+
+        const result = await checkDailyBookingLimit(
+            '2027-01-15',
+            3,
+            5,
+            db
+        )
+
+        expect(result.valid).toBe(false)
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('COUNT(*)'),
+            ['2027-01-15', 3, null]
+        )
+    })
+
+
+    test('Rejects a reservation when the daily limit has been exceeded', async () => {
+
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockResolvedValue({ rows: [{reservation_count: 6}] })
+
+        const db: AvailabilityDb = { query }
+
+        const result = await checkDailyBookingLimit(
+            '2027-01-15',
+            3,
+            5,
+            db
+        )
+
+        expect(result.valid).toBe(false)
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('COUNT(*)'),
+            ['2027-01-15', 3, null]
+        )
+    })
+
+    test('Accepts a reservation when the database limit is null', async () => {
+
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        const db:AvailabilityDb = { query }
+
+
+        const result = await checkDailyBookingLimit(
+            '2027-01-15',
+            3,
+            null,
+            db
+        )
+
+        expect(result).toEqual({valid: true})
+        expect(query).not.toHaveBeenCalled()
+
+    })
+})

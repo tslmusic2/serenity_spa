@@ -1,7 +1,7 @@
 import type { PoolClient, Pool } from 'pg'
 import { futureAppointmentDbRowSchema, reservationCountDbRowSchema, reservationTimeDbRowsSchema, type ReservationTimeDbRows } from "../../zod-schema/reservationsZodSchema.ts"
 import { CLOSING_HOUR, LATEST_START_HOUR, MAX_SIMULTANEOUS_APPOINTMENTS, OPENING_HOUR } from "../config/businessConfig.ts"
-import type { AvailabilityValidationResponse } from "../types/types.ts"
+import type { AvailabilityDb, AvailabilityValidationResponse } from "../types/types.ts"
 
 
 
@@ -77,7 +77,7 @@ export async function checkDailyBookingLimit(
     appointmentDate: string,
     packageId: number,
     maxDailyBookings: number | null,
-    db: Pool | PoolClient,
+    db: AvailabilityDb,
     excludeReservationId?: number
 ): Promise<AvailabilityValidationResponse> {
 

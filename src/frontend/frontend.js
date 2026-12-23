@@ -2,6 +2,13 @@
 
 
 
+const navContainer = document.getElementById('nav-container')
+
+window.addEventListener('scroll', () => {
+    navContainer.classList.toggle('scrolled', window.scrollY > 50)
+})
+
+
 // frontend post auth login
 /*
 const response = await fetch('/api/auth/login', {

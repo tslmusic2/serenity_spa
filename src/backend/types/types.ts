@@ -11,6 +11,13 @@ declare module 'express-session' {
 }
 
 
+//=========Database Types==========
+export type AvailabilityDb = {
+    query(
+        sql: string,
+        values: (string | number | null)[]
+    ): Promise<{ rows: unknown[] }>
+}
 
 
 //======Response Types===============
