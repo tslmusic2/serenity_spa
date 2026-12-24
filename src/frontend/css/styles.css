@@ -28,6 +28,10 @@ img {
     object-fit: cover;
 }
 
+.orchid-img {
+    max-width: 15em;
+    border: 2px solid blue
+}
 
 /*======Typography=========*/
 
@@ -36,14 +40,19 @@ img {
     font-family: var(--font1);
 }
 
-.hero-h1 {
+.hero-h1,
+.customer-header,
+.escape-header {
     font-family: var(--font1);
     font-weight: 400;
-    font-size: 2.25;
+    font-size: 2.5;
 }
 
-.hero-text {
+.hero-text,
+.escape-text {
     font-family: var(--font1);
+    max-width: 45ch;
+    text-align: center;
 }
 
 .philosophy-text-header {
@@ -115,7 +124,7 @@ img {
 
 .hero-link {
     padding: .75em 2em;
-    font-family: var(--font1);
+    font-family: var(--font2);
     font-weight: 500;
     text-shadow: 0 5px 5px rgb(0 0 0 / 90%);
 }
@@ -204,16 +213,27 @@ img {
 /*========LAYOUT=================*/
 
 /*-----Index.html/homepage---------*/
-.home-page-main {
+
+
+.hero-section,
+.experience-section,
+.experience-massages-div,
+.customer-section,
+.escape-section {
     display: flex;
     flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 2em;
 }
 
+
+
 .home-section {
-    display: flex;
-    flex-direction: column;
     width: 100%;
     box-sizing: border-box;
+    font-family: var(--font1);
+    font-weight: 400;
 }
 
 .hero-section {
@@ -221,7 +241,7 @@ img {
 }
 
 .hero-img-section {
-    min-height: calc(var(--section-height) * 0.9);
+    min-height: calc(var(--section-height) * 0.7);
     border: 2px solid green;
 }
 
@@ -235,10 +255,32 @@ img {
     background-position: center;
     background-size: cover;
     min-height: calc(var(--section-height) * 0.7);
+    color: var(--main-text-white);
 }
+
 
 .escape-section {
     min-height: calc(var(--section-height) * 0.6);
+}
+
+.customer-review-div {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: 1fr;
+    justify-items: center;
+    align-items: center;
+    gap: 2em;
+}
+
+.customer-review-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--main-text-white);
+    padding: 1em;
+    min-width: 18em;
+    max-width: 35em;
 }
 
 
@@ -366,12 +408,13 @@ img {
     background-image: url("../images/contact-form-image.webp");
     background-position: center;
     background-size: cover;
-    margin: 3em;
+    margin: 4em;
     padding: 3em;
     border-radius: 8px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
     /*max-width: 40em;
     align-self: center;*/
+    min-height: calc(var(--section-height) * 0.9);
 }
 
 
@@ -541,8 +584,7 @@ label {
         margin-inline: auto;
     }
 
-    
-    
+      
 }
 
 
@@ -551,8 +593,14 @@ label {
    .nav-container {
         height: 9em;
    }
+   
    body {
     padding-top: 12em;
+   }
+
+   .customer-review-div {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 1fr;
    }
 
    .philosophy-container {

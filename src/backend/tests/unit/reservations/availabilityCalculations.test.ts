@@ -7,6 +7,7 @@ import {
 } from '../../../utilities/availabilityCalculations.ts'
 import type { ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
 import type { AvailabilityDb } from '../../../types/types.ts'
+import { ZodError } from 'zod'
 
 
 
@@ -271,4 +272,76 @@ describe('checkDailyBookingLimit', () => {
         expect(query).not.toHaveBeenCalled()
 
     })
+
+
+    test('Propagates a database connection error', async () => {
+
+        // Arrange
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockRejectedValue(
+            new Error('Database connection failed')
+        )
+
+        const db: AvailabilityDb = { query }
+
+
+        // Act and Assert
+        await expect(
+            checkDailyBookingLimit(
+                '2027-01-15',
+                3,
+                5,
+                db
+            )
+        ).rejects.toThrow('Database connection failed')
+
+        expect(query).toHaveBeenCalledTimes(1)
+    })
+
+    test('Rejects malformed reservation count data', async () => {
+        
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockResolvedValue({ rows: [{unexpected_field: 5}] })
+
+        const db: AvailabilityDb = { query }
+
+        await expect(checkDailyBookingLimit(
+            '2027-01-15',
+                3,
+                5,
+                db
+        )).rejects.toThrow(ZodError)
+
+        expect(query).toHaveBeenCalledTimes(1)
+    })
+
+
+    test('Accepts an updated reservation and passes the excluded reservation ID', async () => {
+
+        const query = jest.fn<AvailabilityDb['query']>()
+
+        query.mockResolvedValue({rows: [{reservation_count: 4}]})
+
+        const db = { query}
+
+        const result = await checkDailyBookingLimit(
+            '2027-01-15',
+            3,
+            5,
+            db,
+            12
+        )
+
+        expect(result).toEqual({valid: true})
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('COUNT(*)'), 
+            ['2027-01-15', 3, 12]
+        )
+    })
+
 })
+
+
