@@ -120,7 +120,7 @@ export async function checkDailyBookingLimit(
 
 export async function getExistingReservations(
     appointmentDate: string,
-    db: Pool | PoolClient,
+    db: AvailabilityDb,
     excludeReservationId?: number
 ): Promise<ReservationTimeDbRows> {
 

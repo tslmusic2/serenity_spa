@@ -3,7 +3,8 @@ import {
     appointmentEndsBeforeClose, 
     appointmentDuringOpenHours,
     checkAppointmentCapacity,
-    checkDailyBookingLimit 
+    checkDailyBookingLimit,
+    getExistingReservations 
 } from '../../../utilities/availabilityCalculations.ts'
 import type { ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
 import type { AvailabilityDb } from '../../../types/types.ts'
@@ -343,5 +344,62 @@ describe('checkDailyBookingLimit', () => {
     })
 
 })
+
+
+//======================= getExistingReservations() Tests=================================
+describe('getExistingReservations', () => {
+
+    const query = jest.fn<AvailabilityDb['query']>()
+
+    const db:AvailabilityDb = { query }
+
+    beforeEach(() => {
+        query.mockReset()
+    })
+
+
+    test('Returns validated existing reservations', async () => {
+
+        // Arrange
+        const reservations = [
+            {
+                appointment_time: '09:00:00',
+                booking_duration_minutes: 60
+            },
+            {
+                appointment_time: '10:00:00',
+                booking_duration_minutes: 120
+            }
+        ]
+
+        query.mockResolvedValue({
+            rows: reservations
+        })
+
+
+        // Act
+        const result = await getExistingReservations(
+            '2027-01-15',
+            db
+        )
+
+
+        // Assert
+        expect(result).toEqual(reservations)
+
+        expect(query).toHaveBeenCalledTimes(1)
+
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('FROM reservations'),
+            ['2027-01-15', null]
+        )
+    })
+
+
+
+
+    
+})
+
 
 
