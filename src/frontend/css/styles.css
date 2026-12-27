@@ -29,13 +29,24 @@ img {
     object-fit: cover;
 }
 
+.hero-img {
+    width: 100%;
+    height: 100%;
+    /*object-position: center;*/
+}
+
 .orchid-img {
     position: absolute;
     max-width: 15em;
-    transform: translateY(-4rem);
+    transform: translateY(-4.5rem);
 }
 
 /*======Typography=========*/
+h1,
+h2,
+h3 {
+    line-height: 1.3;
+}
 
 .nav-logo {
     font-size: 2.5rem;
@@ -49,6 +60,7 @@ img {
     font-family: var(--font1);
     font-weight: 400;
     margin: 0;
+   
     position:relative
 }
 
@@ -59,8 +71,6 @@ img {
     font-weight: 400;
     font-size: 2rem;
     text-align: center;
-    margin-top: 0.5em;
-    margin-bottom: 0;
 }
 
 .escape-header {
@@ -81,6 +91,7 @@ img {
     text-decoration: underline;
     letter-spacing: .1rem;
     margin-top: .5em;
+    text-align: center;
 }
 
 .philosophy-text-header {
@@ -166,9 +177,10 @@ img {
     font-size: 1.01rem;
 }
 
-/*.explore-link {
-    justify-self: flex-end;
-}*/
+.explore-link {
+    margin-left: auto;
+    margin-top: auto;
+}
 
 /*----Nav Bar----*/
 .nav-container{
@@ -245,25 +257,18 @@ img {
 
 /*-----Index.html/homepage---------*/
 
-
-.hero-section,
-.experience-section,
-
-.customer-section,
-.escape-section {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    padding: 2em;
-}
-
-
-
 .home-section {
     width: 100%;
     font-family: var(--font1);
     font-weight: 400;
+}
+
+.home-section> :first-child {
+    margin-top: 0;
+}
+
+.home-section> :last-child {
+    margin-bottom: 0;
 }
 
 .hero-section {
@@ -272,23 +277,61 @@ img {
 }
 
 .hero-img-section {
-    min-height: calc(var(--section-height) * 0.7);
+    height: calc(var(--section-height) * 0.9);
     border: 2px solid green;
 }
 
 .experience-section {
     min-height: calc(var(--section-height) * 0.7);
+    padding: 3em 2em;
 }
 
 .experience-massages-div,
 .experience-packages-div {
-    border: 1px solid var(--main-text-black)
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1em
+}
+
+.experience-massage-packages-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+    gap: 3em;
+    width: 100%;
+    max-width: 67rem;
+    margin-inline: auto;
+}
+
+
+
+.experience-massages-div,
+.experience-packages-div,
+.philosophy-container,
+.package-card-grid {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22),
+    0 14px 28px rgba(0, 0, 0, 0.32);
+}
+
+.experience-list {
+    width: 100%;
 }
 
 .experience-list-item {
     margin-bottom: 1em;
 }
 
+.hero-section,
+.customer-section,
+.escape-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 2em;
+}
 
 .customer-section {
     background-image: url(../images/reviews-background.webp);
@@ -330,9 +373,6 @@ img {
     background-size: cover;
     margin: 3em;
     padding: 3em;
-    box-shadow: 
-        0 4px 16px rgba(0, 0, 0, 0.22),
-        0 14px 28px rgba(0, 0, 0, 0.32);
 }
 
 .philosophy-text-div {
@@ -376,10 +416,8 @@ img {
     grid-template-rows: 2fr 1fr;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 
-        0 4px 16px rgba(0, 0, 0, 0.22),
-        0 14px 28px rgba(0, 0, 0, 0.32);
 }
+
 
 .package-card-grid img {
     width: 100%;
@@ -536,6 +574,7 @@ label {
     background-size: cover;
     color: var(--main-text-white);
     gap: 1em;
+    min-height: calc(var(--section-height) * 0.4);
 }
 
 
@@ -571,10 +610,9 @@ label {
 }
 
 .footer-contact-link {
-    font-size: 1.5rem;
     text-decoration: underline;
-    font-weight: 400;
 }
+
 .footer-social-link {
     font-size: 1.5rem;
     margin-bottom: 1em;
@@ -596,6 +634,10 @@ label {
 
 
 @media(min-width: 35em) {
+
+    .experience-massage-packages-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
     .packages-h1-mobile {
         display: none;
@@ -642,8 +684,9 @@ label {
     .footer-container{
         flex-direction: row;
         align-items: flex-start;
+        justify-content: space-around;
         min-height: 45vh;
-        margin-top: 1em;
+        padding-top: 2em;
     }
 
 }

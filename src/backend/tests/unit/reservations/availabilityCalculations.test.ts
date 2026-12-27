@@ -6,7 +6,7 @@ import {
     checkDailyBookingLimit,
     getExistingReservations 
 } from '../../../utilities/availabilityCalculations.ts'
-import type { ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
+import { reservationTimeDbRowsSchema, type ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
 import type { AvailabilityDb } from '../../../types/types.ts'
 import { ZodError } from 'zod'
 
@@ -372,9 +372,7 @@ describe('getExistingReservations', () => {
             }
         ]
 
-        query.mockResolvedValue({
-            rows: reservations
-        })
+        query.mockResolvedValue({rows: reservations})
 
 
         // Act
@@ -396,9 +394,89 @@ describe('getExistingReservations', () => {
     })
 
 
+    test('Returns an empty array when no reservations exist', async () => {
 
+        query.mockResolvedValue({rows: [] })
 
-    
+        const result = await getExistingReservations(
+            '2027-01-15',
+            db,
+        )
+
+        expect(result).toEqual([])
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('FROM reservations'), 
+                ['2027-01-15', null]
+        )
+    })
+
+    test('verify the function accepts an excluded reservation', async () => {
+
+        const reservations = [
+            {
+                appointment_time: '09:00:00',
+                booking_duration_minutes: 60
+            },
+            {
+                appointment_time: '10:00:00',
+                booking_duration_minutes: 120
+            }
+        ]
+
+        query.mockResolvedValue({rows: reservations})
+
+        const result = await getExistingReservations(
+            '2027-01-15',
+            db,
+            12
+        )
+
+        expect(result).toEqual(reservations)
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('FROM reservations'), 
+            ['2027-01-15', 12])
+    })
+
+    test('verify the function rejects a malformed database return', async () => {
+        
+        query.mockResolvedValue({
+            rows: [
+                {
+                    appointment_time: '09:00:00'
+                }
+            ]
+        })
+
+        await expect(getExistingReservations(
+            '2027-01-15',
+            db,
+        )).rejects.toThrow(ZodError)
+
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('FROM reservations'),
+            ['2027-01-15',  null]
+        )
+
+    })
+
+    test('Propagates a database connection error', async () => {
+
+        query.mockRejectedValue(new Error('Database connection failed'))
+
+        await expect(getExistingReservations(
+            '2027-01-15',
+            db,
+        )).rejects.toThrow('Database connection failed')
+
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('FROM reservations'),
+            ['2027-01-15', null]
+        )
+    })
 })
 
 

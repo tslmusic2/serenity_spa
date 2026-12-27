@@ -13,10 +13,10 @@ adminRouter.get('/packages', getAdminPackages) //gets all packages acitve and in
 //maybe make this /packages/admin so it can go in the packages router consider?????
 //***do i need an ADMIN getby id  ???? for updates? */
 
+//adminRouter.post('/users') //update user
+//adminRouter.patch('/users/:id') //update user
 
-//adminRouter.patch('/user') //update user
-
-//adminRouter.patch('/customers') //update a customers info
+//adminRouter.patch('/customers/:id') //update a customers info
 
 //adminRouter.patch('/schedule') //update business hours and spa dates/schedule
 
