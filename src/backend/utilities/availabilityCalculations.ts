@@ -46,7 +46,7 @@ export function appointmentEndsBeforeClose(
 
 //checks date is in the future
 export async function isDateInFuture(
-    db: Pool | PoolClient,
+    db: AvailabilityDb,
     appointmentDate: string,
     appointmentTime: string
 ): Promise<AvailabilityValidationResponse> {

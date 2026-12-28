@@ -12,6 +12,7 @@ import { authRouter } from './routers/authRouters.ts'
 import { createCsrfProtection } from './middleware/csrfProtection.ts'
 import { globalLimiter } from './middleware/limiters/globalLimiter.ts'
 import { adminRouter } from './routers/adminRouters.ts'
+import { contactRouter } from './routers/contactRouter.ts'
 
 
 const app = express()
@@ -68,6 +69,7 @@ app.use('/api/auth', authRouter)
 app.use('/api/packages', packagesRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/reservations', reservationsRouter)
+app.use('/api/contact', contactRouter)
 
 
 

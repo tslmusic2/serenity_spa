@@ -4,7 +4,8 @@ import {
     appointmentDuringOpenHours,
     checkAppointmentCapacity,
     checkDailyBookingLimit,
-    getExistingReservations 
+    getExistingReservations, 
+    isDateInFuture
 } from '../../../utilities/availabilityCalculations.ts'
 import { reservationTimeDbRowsSchema, type ReservationTimeDbRows } from '../../../../zod-schema/reservationsZodSchema.ts'
 import type { AvailabilityDb } from '../../../types/types.ts'
@@ -476,6 +477,104 @@ describe('getExistingReservations', () => {
             expect.stringContaining('FROM reservations'),
             ['2027-01-15', null]
         )
+    })
+})
+
+
+
+//========================== isDateInFuture() TESTS =========================
+
+describe('isDateInFuture', () => {
+
+    const query = jest.fn<AvailabilityDb['query']>()
+
+    const db = { query }
+
+    beforeEach(() => {
+        query.mockReset()
+    })
+
+    const appointmentScenarios = [
+        { name: 'future appointment', isFuture: true  },
+        { name: 'non future appointment', isFuture: false }
+    ]
+
+    test.each(appointmentScenarios)(
+        'Correctly validates a $name', async ({isFuture}) => {
+
+        query.mockResolvedValue({
+            rows: [{ is_future: isFuture }]
+        })
+        
+        const result = await isDateInFuture(
+            db,
+            '2027-01-15',
+            '10:00'
+        )
+
+        expect(result.valid).toBe(isFuture)
+        if (!result) {
+            expect(result).toMatchObject({
+                valid: false,
+                message: expect.any(String)
+            })
+        }
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('America/Costa_Rica'),
+            ['2027-01-15', '10:00']
+        )
+    })
+
+    test('Rejects invalid is_future data type', async () => {
+
+        query.mockResolvedValue( {rows: [{ is_future: 'true' }]})
+
+        await expect(isDateInFuture(
+            db,
+            '2027-01-15',
+            '10:00'
+        )).rejects.toThrow(ZodError)
+
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('America/Costa_Rica'),
+            ['2027-01-15', '10:00']
+        )
+
+    })
+
+
+    test('Rejects a missing is_future property', async () => {
+
+        query.mockResolvedValue({rows: [{}]})
+
+        await expect(isDateInFuture(
+            db,
+            '2027-01-15',
+            '10:00'
+        )).rejects.toThrow(ZodError)
+
+        expect(query).toHaveBeenCalledTimes(1)
+        expect(query).toHaveBeenCalledWith(
+            expect.stringContaining('America/Costa_Rica'),
+            ['2027-01-15', '10:00']
+        )
+
+    })
+
+
+    test('Propagates a database connection error', async () => {
+
+        query.mockRejectedValue(new Error('Database connection failed'))
+
+        await expect(isDateInFuture(
+            db,
+            '2027-01-15',
+            '10:00'
+        )).rejects.toThrow('Database connection failed')
+
+        expect(query).toHaveBeenCalledTimes(1)
     })
 })
 
