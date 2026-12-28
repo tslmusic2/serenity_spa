@@ -11,6 +11,15 @@ declare module 'express-session' {
 }
 
 
+//==========Email Service Types========
+export type SendEmailOptions = {
+    to: string
+    subject: string
+    text: string
+    replyTo?: string
+}
+
+
 //=========Database Types==========
 export type AvailabilityDb = {
     query(
