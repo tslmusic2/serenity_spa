@@ -12,7 +12,6 @@ const result: unknown = await response.json()
 
 const data = getPackagesResponseSchema.parse(result)
 
-//data =   [{packageInfo: value, packageInfo: value}, {}]
 
 
 const packagesGrid = document.getElementById("packages-grid")
@@ -31,8 +30,8 @@ for (const spaPackage of data.packages) {
 
     // Create the image
     const image = document.createElement('img')
-    image.src = '../images/hot-stone-massage.webp'
-    image.alt = ''
+    image.src = `../images/${spaPackage.image_filename}`
+    image.alt = spaPackage.package_name
 
     // Create the package information container
     const packageInfo = document.createElement('div')

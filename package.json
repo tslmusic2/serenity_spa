@@ -19,7 +19,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "npm test -- --watch",
-    "test:coverage": "npm test -- --coverage"
+    "test:coverage": "npm test -- --coverage",
+    "build:frontend": "esbuild ./src/frontend/Javascript/packages.ts --bundle --format=esm --outfile=src/frontend/dist/packages.js",
+    "dev:frontend": "npm run build:frontend -- --watch"
   },
   "dependencies": {
     "argon2": "^0.45.3",
@@ -44,6 +46,7 @@
     "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
     "jest": "^30.5.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"

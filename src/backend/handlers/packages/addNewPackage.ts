@@ -9,7 +9,7 @@ export async function addNewPackage(
     res: Response<MessageResponse | IssuesErrorResponse>
 ): Promise<void> {
 
-   //package_name, duration_minutes, description, price, max_daily_bookings, is_active
+
     const parsedPostPackage = postPackageSchema.safeParse(req.body)
 
     if (!parsedPostPackage.success) {
@@ -26,7 +26,8 @@ export async function addNewPackage(
         description,
         price,
         max_daily_bookings,
-        is_active
+        is_active,
+        image_filename
     } = parsedPostPackage.data
 
 
@@ -38,14 +39,16 @@ export async function addNewPackage(
         description,
         price,
         max_daily_bookings,
-        is_active
+        is_active,
+        image_filename
         ) VALUES ($1, $2, $3, $4, $5, $6);
         `, [package_name,
         duration_minutes,
         description,
         price,
         max_daily_bookings ?? null,
-        is_active])
+        is_active,
+        image_filename])
 
     if (result.rowCount !== 1) {
         throw new Error('addNewPackage: Package creation failed')

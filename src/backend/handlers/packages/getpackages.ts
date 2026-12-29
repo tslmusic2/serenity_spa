@@ -10,7 +10,13 @@ export async function getPackages(
 ): Promise<void> {
 
     const result = await pool.query(`
-        SELECT id, package_name, duration_minutes, description, price
+        SELECT 
+            id, 
+            package_name, 
+            duration_minutes, 
+            description, 
+            price, 
+            image_filename
         FROM packages
         WHERE is_active = TRUE
         ORDER BY price, id;

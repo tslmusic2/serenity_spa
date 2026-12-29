@@ -19,7 +19,13 @@ export async function getPackageById(
 
 
     const result = await pool.query(`
-        SELECT id, package_name, duration_minutes, description, price
+        SELECT 
+            id, 
+            package_name, 
+            duration_minutes, 
+            description, 
+            price,
+            image_filename
         FROM packages
         WHERE id = $1
         AND is_active = TRUE;

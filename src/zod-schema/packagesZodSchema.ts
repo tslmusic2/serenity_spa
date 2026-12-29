@@ -13,7 +13,13 @@ export const packageDbRowSchema = z.object({
     price: z.string()
         .trim()
         .min(1)
-        .pipe(z.coerce.number<string>().nonnegative())
+        .pipe(z.coerce.number<string>().nonnegative()),
+    image_filename: z.string()
+        .trim()
+        .max(255)
+        .regex(/^[a-zA-Z0-9_-]+\.(webp|png)$/, {
+            message: 'Invalid image filename'
+    })
 })
 
 export const getDbPackagesSchema = z.array(packageDbRowSchema)
@@ -45,7 +51,13 @@ export const postPackageSchema = z.strictObject({
         .max(99999999.99)
         .multipleOf(0.01),
     max_daily_bookings: z.int32().positive().nullish(),
-    is_active: z.boolean().default(true)
+    is_active: z.boolean().default(true),
+    image_filename: z.string()
+        .trim()
+        .max(255)
+        .regex(/^[a-zA-Z0-9_-]+\.(webp|png)$/, {
+            message: 'Invalid image filename'
+    })
 })
 
 export type PostPackage = z.infer<typeof postPackageSchema>

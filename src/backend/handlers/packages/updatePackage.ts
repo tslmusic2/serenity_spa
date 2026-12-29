@@ -55,7 +55,8 @@ export async function updatePackage(
             description,
             price,
             max_daily_bookings,
-            is_active;
+            is_active,
+            image_filename;
         `, values)
 
     if (result.rowCount === 0) {
