@@ -21,6 +21,16 @@ export const getDbPackagesSchema = z.array(packageDbRowSchema)
 export type PackageRow = z.infer<typeof packageDbRowSchema>
 
 
+export const getPackagesResponseSchema = z.object({
+    packages: z.array(
+        packageDbRowSchema.extend({
+            price: z.number().nonnegative()
+        })
+    )
+})
+
+export type GetPackagesResponse = z.infer<typeof getPackagesResponseSchema>
+
 
 
 
