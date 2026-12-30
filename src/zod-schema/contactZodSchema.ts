@@ -31,3 +31,11 @@ export const postContactMessageSchema = z.strictObject({
 })
 
 export type PostContactMessage = z.infer<typeof postContactMessageSchema>
+
+
+//----------response Schema -------
+export const contactResponseSchema = z.object({
+    message: z.string().trim().min(1)
+})
+
+export type ContactResponse = z.infer<typeof contactResponseSchema>

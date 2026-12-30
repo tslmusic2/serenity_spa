@@ -20,7 +20,7 @@
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "npm test -- --watch",
     "test:coverage": "npm test -- --coverage",
-    "build:frontend": "esbuild ./src/frontend/Javascript/packages.ts --bundle --format=esm --outfile=src/frontend/dist/packages.js",
+    "build:frontend": "esbuild ./src/frontend/Javascript/packages.ts ./src/frontend/Javascript/contact.ts --bundle --format=esm --outdir=src/frontend/dist",
     "dev:frontend": "npm run build:frontend -- --watch"
   },
   "dependencies": {

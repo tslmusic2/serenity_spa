@@ -60,7 +60,6 @@ h3 {
     font-family: var(--font1);
     font-weight: 400;
     margin: 0;
-   
     position:relative
 }
 
@@ -71,6 +70,23 @@ h3 {
     font-weight: 400;
     font-size: 2rem;
     text-align: center;
+    margin-bottom: 1.5em;
+}
+
+.home-span {
+    position: relative;
+    display: inline-block;
+    
+}
+
+.home-span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-purple-dark) 50%, transparent);
 }
 
 .escape-header {
@@ -230,7 +246,7 @@ h3 {
     background-image:
         url("../images/orchids-reversed.webp");
     background-repeat: no-repeat;
-    background-position:left -0.5rem top 1rem;
+    background-position: calc(25% - 4rem) center;
     background-size: 10rem;
 }
 
@@ -300,7 +316,7 @@ h3 {
 }
 
 .experience-section {
-    min-height: calc(var(--section-height) * 0.7);
+    min-height: calc(var(--section-height) * 0.85);
     padding: 3em 2em;
 }
 
@@ -355,7 +371,7 @@ h3 {
     background-image: url(../images/reviews-background.webp);
     background-position: center;
     background-size: cover;
-    min-height: calc(var(--section-height) * 0.7);
+    min-height: calc(var(--section-height) * 0.75);
     color: var(--main-text-white);
 }
 
@@ -423,8 +439,8 @@ h3 {
 .packages-container-grid {
     display: grid;
     gap: 2em;
-    grid-template-columns: minmax(5em, 20em);
-    padding: 3em;
+    grid-template-columns: minmax(5em, 32em);
+    padding: 1em;
     justify-content: center;
     align-items: center;
 }
@@ -439,7 +455,7 @@ h3 {
 
 .package-card-grid img {
     width: 100%;
-    height: 15em;
+    height: 17em;
 }
 
 .package-info-grid {
@@ -487,23 +503,21 @@ h3 {
 
 
 /*---- Contact Form ----*/
-/*.contact-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}*/
+.contact-content {
+    padding: 1em;
+}
 
 .contact-container {
     background-image: url("../images/contact-form-image.webp");
     background-position: center;
     background-size: cover;
-    margin: 4em;
+    width: 100%;
+    margin-inline: auto;
     padding: 3em;
     border-radius: 8px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
-    /*max-width: 40em;
-    align-self: center;*/
-    min-height: calc(var(--section-height) * 0.9);
+    max-width: 53rem;
+    min-height: calc(var(--section-height) * 0.8);
 }
 
 
@@ -535,6 +549,11 @@ label {
 .contact-form-label {
     margin-left: .5em;
 }
+
+/*.contact-form-label:has(+ :required)::after {
+    content: " *";
+    color: var(--main-text-black);
+}*/
 
 .contact-form-input,
 .contact-form-button {
@@ -582,7 +601,15 @@ label {
     border: none;
 }
 
+.contact-form-response {
+    text-align: center;
+    max-width: 45ch;
+    align-self: center;
+}
 
+.contact-form-response:empty {
+    display: none;
+}
 
 /*-----Footer-----*/
 
@@ -653,6 +680,12 @@ label {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .packages-container-grid {
+        display: grid;
+        gap: 2em;
+        padding: 3em;
+    }
+
     .packages-h1-mobile {
         display: none;
     }
@@ -663,6 +696,9 @@ label {
         margin-inline: auto;
     }
 
+    .contact-content {
+        padding: 3em;
+    }
       
 }
 
@@ -694,6 +730,7 @@ label {
         position: static;
         width: auto;
         background-color: transparent;
+        background-image: none;
         padding: 0;
         margin-bottom: 1em;
         gap: 5em;
@@ -733,8 +770,10 @@ label {
     }
 
     .packages-container-grid {
-        grid-template-columns: minmax(5em, 20em) minmax(5em, 20em);
+        grid-template-columns: minmax(5em, 32em) minmax(5em, 32em);
+        gap: 3em;
     }
+
 
     .footer-container{
         flex-direction: row;
@@ -742,6 +781,10 @@ label {
         justify-content: space-around;
         min-height: 45vh;
         padding-top: 2em;
+    }
+
+    .contact-content {
+        padding: 4em;
     }
 
 }
@@ -760,10 +803,11 @@ label {
 @media(min-width: 80em) {
 
    html {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
     }
 
-    .nav-list {
-        gap: 8em;
+    .packages-container-grid {
+        padding: 4em;
     }
+
 }
