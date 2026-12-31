@@ -12,16 +12,40 @@ const result: unknown = await response.json()
 
 const data = getPackagesResponseSchema.parse(result)
 
+//-------------Reservsation Popup window------
+const reservationDialog = document.getElementById('reservation-dialog')
+const reservationPackageName = document.getElementById('reservation-package-name')
+const reservationPackageDescription = document.getElementById('reservation-package-description')
+const closeReservation = document.getElementById('close-reservation')
+const reservationForm = document.getElementById('reservation-form')
 
+if (!(reservationDialog instanceof HTMLDialogElement)) {
+    throw new Error('Reservation dialog not found')
+}
 
+if (!(reservationForm instanceof HTMLFormElement)) {
+    throw new Error('Reservation form not found')
+}
+
+if (
+    !reservationPackageName || 
+    !closeReservation ||
+    !reservationPackageDescription
+) {
+    throw new Error('Reservation elements not found')
+}
+//-------------------------
+
+//----------packages grid display --------
 const packagesGrid = document.getElementById("packages-grid")
-
 const packageCards = document.createDocumentFragment()
 
 if (packagesGrid === null) {
     throw new Error('Couldnt find packages grid')
 }
 
+
+let selectedPackageId: number | null = null
 for (const spaPackage of data.packages) {
 
     // Create the outer package card
@@ -52,14 +76,27 @@ for (const spaPackage of data.packages) {
     price.className = 'package-info-price'
     price.textContent = `$${spaPackage.price.toFixed(2)}`
 
-    // Create the booking link
-    const bookingLink = document.createElement('a')
-    bookingLink.className = 'link package-info-link'
-    bookingLink.textContent = 'Book'
-    bookingLink.href = `./reservation.html?packageId=${spaPackage.id}`
+    // Create the booking button
+    const bookingButton = document.createElement('button')
+
+    bookingButton.type = 'button'
+    bookingButton.className = 'link package-info-link'
+    bookingButton.textContent = 'Book'
+
+    //======== Button Listener for popup booking form =====
+    bookingButton.addEventListener('click', () => {
+
+        selectedPackageId = spaPackage.id
+
+        reservationPackageName.textContent = spaPackage.package_name
+        reservationPackageDescription.textContent = spaPackage.description
+
+        reservationDialog.showModal()
+    })
+    //------------------------------------------------
 
     // Assemble the package information
-    packageInfo.append(packageName, duration, price, bookingLink)
+    packageInfo.append(packageName, duration, price, bookingButton)
 
     // Assemble the complete card
     card.append(image, packageInfo)
@@ -70,3 +107,14 @@ for (const spaPackage of data.packages) {
 
 // Render all package cards
 packagesGrid.replaceChildren(packageCards)
+
+//=====Closes the booking popup window======
+closeReservation.addEventListener('click', () => {
+    reservationDialog.close()
+})
+
+//======resets the booking form=====
+reservationDialog.addEventListener('close', () => {
+    reservationForm.reset()
+    selectedPackageId = null
+})

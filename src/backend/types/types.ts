@@ -57,9 +57,16 @@ export type UpdatePackagesResponse = {
     package: AdminPackageRow
 }
 
+/*   now payment confirmed response??
 export type NewReservationResponse = {
     message: string
     reservation: NewReservationRow
+}*/
+
+export type NewReservationResponse = {
+    message: string
+    reservationId: number
+    checkoutUrl: string
 }
 
 export type UpdateReservationResponse = {

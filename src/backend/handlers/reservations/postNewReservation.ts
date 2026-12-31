@@ -204,9 +204,12 @@ export async function postNewReservation(
 
         const newReservationRow = newReservationDbRow.parse(newReservation.rows[0])
 
+
+        //Insert the pending payment.------------------------------------------
+
         await client.query('COMMIT')
 
-        res.status(201).json({message: 'Reservation was made successfully', reservation: newReservationRow})
+        res.status(201).json({message: 'Reservation was made successfully', reservationId: newReservationRow.id, checkoutUrl: 'https://wrongurl.com'})
 
     } catch (err) {
         try {

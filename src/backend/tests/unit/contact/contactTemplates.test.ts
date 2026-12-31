@@ -1,6 +1,7 @@
 import { describe, test, expect } from '@jest/globals'
 import { contactNotification } from '../../../services/email/templates/contactNotification.ts'
 import type { PostContactMessage } from '../../../../zod-schema/contactZodSchema.ts'
+import { confirmationEmail } from '../../../services/email/templates/contactConfirmation.ts'
 
 
 describe('contactNotification', () => {
@@ -61,3 +62,22 @@ describe('contactNotification', () => {
 
 
 //=================== contactConfirmation ===============================
+
+describe('contactConfirmation', () => {
+
+    test('displays the correct subject', () => {
+      expect(confirmationEmail.subject).toContain('Serenity Spa Inquiry Received')
+    })
+
+    test('Confirms the customers message was received', () => {
+        expect(confirmationEmail.text).toContain('We have received your message')
+    })
+
+    test('Includes the Serenity Spa team signature', () => {
+        expect(confirmationEmail.text).toContain('The Serenity Spa Team')
+    })
+
+})
+
+
+//===========================================
