@@ -102,3 +102,6 @@ export type ReservationAvailabilityResponse = {
     date: string,
     availableTimes: string[]
 }
+
+
+

@@ -5,6 +5,7 @@ import cors from 'cors'
 import connectPgSimple from 'connect-pg-simple'
 import type { Response } from 'express'
 
+import { stripeWebhook } from './handlers/payments/stripeWebhook.ts'
 import { packagesRouter } from './routers/packagesRouters.ts'
 import { reservationsRouter } from './routers/reservationsRouters.ts'
 import { errorHandler } from './middleware/errorHandler.ts'
@@ -30,6 +31,16 @@ app.use(cors({
     origin: new URL(frontendOrigin).origin,
     credentials: true
 }))
+
+// Stripe webhook
+app.post(
+    '/api/payments/webhook',
+    express.raw({
+        type: 'application/json',
+        limit: '256kb'
+    }),
+    stripeWebhook
+)
 
 app.use('/api', globalLimiter)
 app.use(express.json())

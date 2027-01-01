@@ -36,6 +36,17 @@ if (
 }
 //-------------------------
 
+const appointmentTimesContainer = document.getElementById("appointment-times-container")
+const appointmentDate = document.getElementById("appointmentDate")
+
+if (!appointmentTimesContainer) {
+    throw new Error('appointmentTimesContainer not found')
+}
+
+if (!appointmentDate) {
+    throw new Error('appointmentDate not found')
+}
+
 //----------packages grid display --------
 const packagesGrid = document.getElementById("packages-grid")
 const packageCards = document.createDocumentFragment()
@@ -107,6 +118,20 @@ for (const spaPackage of data.packages) {
 
 // Render all package cards
 packagesGrid.replaceChildren(packageCards)
+
+
+
+//====Date selection times grid=======
+//I need to fetch existing reservations
+///Need another for loop here
+appointmentDate.addEventListener('click', () => {
+    
+    
+    appointmentTimesContainer.innerHTML = ` 
+    <label for="appointmentTime">${reservation_time}</label>
+    < input type="radio" id="appointmentTime" name="appointmentTime" value="${reservation_time}" >
+`
+})
 
 //=====Closes the booking popup window======
 closeReservation.addEventListener('click', () => {

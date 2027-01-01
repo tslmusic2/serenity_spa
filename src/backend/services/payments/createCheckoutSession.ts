@@ -27,7 +27,8 @@ export async function createCheckoutSession({
 
     const metadata = {
         reservationId: String(payment.reservation_id),
-        paymentId: String(payment.id)
+        paymentId: String(payment.id),
+        checkoutRequestId: payment.checkout_request_id
     }
 
     const checkoutSession = await stripe.checkout.sessions.create({
@@ -68,7 +69,7 @@ export async function createCheckoutSession({
         cancel_url: stripeConfig.STRIPE_CANCEL_URL
 
     }, {
-        idempotencyKey: `reservation-checkout-${payment.id}`
+        idempotencyKey: `reservation-checkout-${payment.checkout_request_id}`
     })
 
     if (

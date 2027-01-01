@@ -67,6 +67,10 @@ export const customerInfoRowSchema = z.object({
 export type CustomerInfoRow = z.infer<typeof customerInfoRowSchema>
 
 
+export const checkoutPackageDbRowSchema = getPackageDbRowSchema.extend({
+    package_name: packageDbRowSchema.shape.package_name
+})
+
 
 export const newReservationDbRow = z.object({
     id: z.int32().positive(),

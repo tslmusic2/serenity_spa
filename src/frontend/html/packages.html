@@ -76,7 +76,7 @@
         <dialog class="reservation-dialog" id="reservation-dialog">
         
             <button class="close-reservation" type="button" id="close-reservation">
-                Close
+                X
             </button>
         
             <h2 id="reservation-package-name"></h2>
@@ -87,10 +87,20 @@
                 <label for="appointmentDate">Appointment Date</label>
                 <input type="date" id="appointmentDate" name="appointmentDate" required>
         
-                <label for="appointmentTime">Appointment Time</label>
-                <select id="appointmentTime" name="appointmentTime" required>
+                <radio id="appointmentTime" name="appointmentTime" required>
                     <option value="">Select a time</option>
-                </select>
+                </radio>
+
+                <div class="appointment-times-container" id="appointment-times-container">
+                    <label for="appointmentTime">09:00</label>
+                    <input type="radio" id="appointmentTime" name="appointmentTime" value="">
+
+                    <label for="appointmentTime">10:00</label>
+                    <input type="radio" id="appointmentTime" name="appointmentTime" value="">
+
+                    <label for="appointmentTime">13:00</label>
+                    <input type="radio" id="appointmentTime" name="appointmentTime" value="">
+                </div>
 
                 <label for="fullName">Full Name</label>
                 <input type="text" id="fullName" name="fullName" required>
